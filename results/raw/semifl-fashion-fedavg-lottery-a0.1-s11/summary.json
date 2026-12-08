@@ -1,0 +1,119 @@
+{
+  "status": "completed",
+  "config": {
+    "dataset": "fashion",
+    "paradigm": "semifl",
+    "method": "fedavg",
+    "policy": "lottery",
+    "alpha": 0.1,
+    "seed": 11,
+    "clients": 4,
+    "rounds": 20,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.05,
+    "momentum": 0.0,
+    "server_lr": 1.0,
+    "server_momentum": 0.9,
+    "adam_lr": 0.01,
+    "adam_tau": 0.001,
+    "max_train": 12000,
+    "hr_margin": 0.25,
+    "hr_max_turns": 3,
+    "hr_cooldown": 2,
+    "runtime": "sim",
+    "faults": []
+  },
+  "test": {
+    "loss": 0.4866191314697266,
+    "accuracy": 0.8255,
+    "macro_f1": 0.8245475655159252
+  },
+  "val_best_accuracy": 0.8375,
+  "rounds_committed": 20,
+  "rounds_skipped": 0,
+  "total_bytes": 10818720,
+  "bytes": {
+    "down": 4917600,
+    "up": 4917600,
+    "state": 983520,
+    "wasted": 0
+  },
+  "bytes_per_round": 540936.0,
+  "seconds_total": 75.36204335018824,
+  "seconds_comm": 20.629632515902543,
+  "handoffs": 12,
+  "failovers": 0,
+  "counts": {
+    "c1": 4,
+    "c2": 3,
+    "c3": 6,
+    "c4": 7
+  },
+  "jain": 0.9090909090909091,
+  "model_bytes": 81960,
+  "state_bytes": 81960,
+  "partition": {
+    "counts": [
+      [
+        32,
+        988,
+        0,
+        128,
+        0,
+        6,
+        0,
+        1,
+        1165,
+        0
+      ],
+      [
+        0,
+        211,
+        197,
+        959,
+        1199,
+        0,
+        1192,
+        824,
+        1,
+        196
+      ],
+      [
+        1167,
+        0,
+        1002,
+        109,
+        0,
+        956,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        4,
+        1,
+        238,
+        8,
+        375,
+        31,
+        1004
+      ]
+    ],
+    "sizes": [
+      2320,
+      4779,
+      3237,
+      1664
+    ],
+    "mean_entropy": 0.5353084002820886,
+    "missing": 11,
+    "size_cv": 0.4500331675019652
+  },
+  "wall_seconds": 113.5,
+  "time_kind": "modelled"
+}

@@ -1,0 +1,86 @@
+\begin{table}[H]
+\caption{Test accuracy (\%) on Fashion-MNIST by aggregation method, selection variant and Dirichlet heterogeneity $\alpha$: mean $\pm$ sample standard deviation over seeds. The Traditional row has no $\alpha$ and is shown once per dataset. CenFL keeps the aggregator on a central server; RR, Lottery and HR (hysteresis rule) choose it among the clients.}
+\label{tab:acc-fashion}
+\centering
+\small
+\begin{tabular}{llcccc}
+\hline
+Method & Variant & $\alpha=10$ & $\alpha=1$ & $\alpha=0.5$ & $\alpha=0.1$ \\
+\hline
+\multicolumn{2}{l}{Traditional} & \multicolumn{4}{c}{88.2 $\pm$ 0.5} \\
+\hline
+FedAvg & CenFL & 86.8 $\pm$ 0.7 & 86.2 $\pm$ 0.5 & 86.2 $\pm$ 0.5 & 79.7 $\pm$ 3.0 \\
+ & RR & 86.8 $\pm$ 0.7 & 86.2 $\pm$ 0.5 & 86.2 $\pm$ 0.5 & 79.7 $\pm$ 3.0 \\
+ & Lottery & 86.8 $\pm$ 0.7 & 86.2 $\pm$ 0.5 & 86.2 $\pm$ 0.5 & 79.7 $\pm$ 3.0 \\
+ & HR & 86.8 $\pm$ 0.7 & 86.2 $\pm$ 0.5 & 86.2 $\pm$ 0.5 & 79.7 $\pm$ 3.0 \\
+\hline
+FedAvgM & CenFL & 87.4 $\pm$ 0.3 & 87.0 $\pm$ 0.3 & 86.3 $\pm$ 0.5 & 81.7 $\pm$ 2.0 \\
+ & RR & 87.4 $\pm$ 0.3 & 87.0 $\pm$ 0.3 & 86.3 $\pm$ 0.5 & 81.7 $\pm$ 2.0 \\
+ & Lottery & 87.4 $\pm$ 0.3 & 87.0 $\pm$ 0.3 & 86.3 $\pm$ 0.5 & 81.7 $\pm$ 2.0 \\
+ & HR & 87.4 $\pm$ 0.3 & 87.0 $\pm$ 0.3 & 86.3 $\pm$ 0.5 & 81.7 $\pm$ 2.0 \\
+\hline
+FedAdam & CenFL & 87.1 $\pm$ 0.7 & 86.8 $\pm$ 0.5 & 86.7 $\pm$ 0.4 & 81.7 $\pm$ 1.9 \\
+ & RR & 87.1 $\pm$ 0.7 & 86.8 $\pm$ 0.5 & 86.7 $\pm$ 0.4 & 81.7 $\pm$ 1.9 \\
+ & Lottery & 87.1 $\pm$ 0.7 & 86.8 $\pm$ 0.5 & 86.7 $\pm$ 0.4 & 81.7 $\pm$ 1.9 \\
+ & HR & 87.1 $\pm$ 0.7 & 86.8 $\pm$ 0.5 & 86.7 $\pm$ 0.4 & 81.7 $\pm$ 1.9 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Test accuracy (\%) on CIFAR-10 by aggregation method, selection variant and Dirichlet heterogeneity $\alpha$: mean $\pm$ sample standard deviation over seeds. The Traditional row has no $\alpha$ and is shown once per dataset. CenFL keeps the aggregator on a central server; RR, Lottery and HR (hysteresis rule) choose it among the clients.}
+\label{tab:acc-cifar10}
+\centering
+\small
+\begin{tabular}{llcccc}
+\hline
+Method & Variant & $\alpha=10$ & $\alpha=1$ & $\alpha=0.5$ & $\alpha=0.1$ \\
+\hline
+\multicolumn{2}{l}{Traditional} & \multicolumn{4}{c}{61.2 $\pm$ 3.3} \\
+\hline
+FedAvg & CenFL & 59.3 $\pm$ 1.5 & 56.8 $\pm$ 0.5 & 55.7 $\pm$ 0.4 & 49.0 $\pm$ 1.3 \\
+ & RR & 59.3 $\pm$ 1.5 & 56.8 $\pm$ 0.5 & 55.7 $\pm$ 0.4 & 49.0 $\pm$ 1.3 \\
+ & Lottery & 59.3 $\pm$ 1.5 & 56.8 $\pm$ 0.5 & 55.7 $\pm$ 0.4 & 49.0 $\pm$ 1.3 \\
+ & HR & 59.3 $\pm$ 1.5 & 56.8 $\pm$ 0.5 & 55.7 $\pm$ 0.4 & 49.0 $\pm$ 1.3 \\
+\hline
+FedAvgM & CenFL & 57.5 $\pm$ 2.4 & 55.2 $\pm$ 1.4 & 54.9 $\pm$ 2.1 & 48.3 $\pm$ 0.2 \\
+ & RR & 57.5 $\pm$ 2.4 & 55.2 $\pm$ 1.4 & 54.9 $\pm$ 2.1 & 48.3 $\pm$ 0.2 \\
+ & Lottery & 57.5 $\pm$ 2.4 & 55.2 $\pm$ 1.4 & 54.9 $\pm$ 2.1 & 48.3 $\pm$ 0.2 \\
+ & HR & 57.5 $\pm$ 2.4 & 55.2 $\pm$ 1.4 & 54.9 $\pm$ 2.1 & 48.3 $\pm$ 0.2 \\
+\hline
+FedAdam & CenFL & 53.6 $\pm$ 2.3 & 55.3 $\pm$ 1.0 & 55.0 $\pm$ 2.3 & 48.2 $\pm$ 0.8 \\
+ & RR & 53.6 $\pm$ 2.3 & 55.3 $\pm$ 1.0 & 55.0 $\pm$ 2.3 & 48.2 $\pm$ 0.8 \\
+ & Lottery & 53.6 $\pm$ 2.3 & 55.3 $\pm$ 1.0 & 55.0 $\pm$ 2.3 & 48.2 $\pm$ 0.8 \\
+ & HR & 53.6 $\pm$ 2.3 & 55.3 $\pm$ 1.0 & 55.0 $\pm$ 2.3 & 48.2 $\pm$ 0.8 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Test accuracy (\%) on UCI HAR by aggregation method, selection variant and Dirichlet heterogeneity $\alpha$: mean $\pm$ sample standard deviation over seeds. The Traditional row has no $\alpha$ and is shown once per dataset. CenFL keeps the aggregator on a central server; RR, Lottery and HR (hysteresis rule) choose it among the clients.}
+\label{tab:acc-har}
+\centering
+\small
+\begin{tabular}{llcccc}
+\hline
+Method & Variant & $\alpha=10$ & $\alpha=1$ & $\alpha=0.5$ & $\alpha=0.1$ \\
+\hline
+\multicolumn{2}{l}{Traditional} & \multicolumn{4}{c}{93.9 $\pm$ 0.5} \\
+\hline
+FedAvg & CenFL & 94.5 $\pm$ 0.3 & 93.8 $\pm$ 0.4 & 93.6 $\pm$ 0.8 & 92.0 $\pm$ 1.8 \\
+ & RR & 94.5 $\pm$ 0.3 & 93.8 $\pm$ 0.4 & 93.6 $\pm$ 0.8 & 92.0 $\pm$ 1.8 \\
+ & Lottery & 94.5 $\pm$ 0.3 & 93.8 $\pm$ 0.4 & 93.6 $\pm$ 0.8 & 92.0 $\pm$ 1.8 \\
+ & HR & 94.5 $\pm$ 0.3 & 93.8 $\pm$ 0.4 & 93.6 $\pm$ 0.8 & 92.0 $\pm$ 1.8 \\
+\hline
+FedAvgM & CenFL & 92.8 $\pm$ 1.1 & 93.2 $\pm$ 1.2 & 93.5 $\pm$ 0.6 & 91.1 $\pm$ 1.2 \\
+ & RR & 92.8 $\pm$ 1.1 & 93.2 $\pm$ 1.2 & 93.5 $\pm$ 0.6 & 91.1 $\pm$ 1.2 \\
+ & Lottery & 92.8 $\pm$ 1.1 & 93.2 $\pm$ 1.2 & 93.5 $\pm$ 0.6 & 91.1 $\pm$ 1.2 \\
+ & HR & 92.8 $\pm$ 1.1 & 93.2 $\pm$ 1.2 & 93.5 $\pm$ 0.6 & 91.1 $\pm$ 1.2 \\
+\hline
+FedAdam & CenFL & 93.3 $\pm$ 1.2 & 93.7 $\pm$ 0.3 & 93.6 $\pm$ 0.2 & 91.8 $\pm$ 1.3 \\
+ & RR & 93.3 $\pm$ 1.2 & 93.7 $\pm$ 0.3 & 93.6 $\pm$ 0.2 & 91.8 $\pm$ 1.3 \\
+ & Lottery & 93.3 $\pm$ 1.2 & 93.7 $\pm$ 0.3 & 93.6 $\pm$ 0.2 & 91.8 $\pm$ 1.3 \\
+ & HR & 93.3 $\pm$ 1.2 & 93.7 $\pm$ 0.3 & 93.6 $\pm$ 0.2 & 91.8 $\pm$ 1.3 \\
+\hline
+\end{tabular}
+\end{table}

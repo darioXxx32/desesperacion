@@ -1,0 +1,119 @@
+{
+  "status": "completed",
+  "config": {
+    "dataset": "cifar10",
+    "paradigm": "cenfl",
+    "method": "fedavgm",
+    "policy": "round_robin",
+    "alpha": 0.1,
+    "seed": 11,
+    "clients": 4,
+    "rounds": 20,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.05,
+    "momentum": 0.0,
+    "server_lr": 1.0,
+    "server_momentum": 0.9,
+    "adam_lr": 0.01,
+    "adam_tau": 0.001,
+    "max_train": 12000,
+    "hr_margin": 0.25,
+    "hr_max_turns": 3,
+    "hr_cooldown": 2,
+    "runtime": "sim",
+    "faults": []
+  },
+  "test": {
+    "loss": 2.18176181640625,
+    "accuracy": 0.4837,
+    "macro_f1": 0.4828379959254877
+  },
+  "val_best_accuracy": 0.4895,
+  "rounds_committed": 20,
+  "rounds_skipped": 0,
+  "total_bytes": 57248000,
+  "bytes": {
+    "down": 28624000,
+    "up": 28624000,
+    "state": 0,
+    "wasted": 0
+  },
+  "bytes_per_round": 2862400.0,
+  "seconds_total": 146.98664622872923,
+  "seconds_comm": 70.38448089539588,
+  "handoffs": 0,
+  "failovers": 0,
+  "counts": {
+    "c1": 0,
+    "c2": 0,
+    "c3": 0,
+    "c4": 0
+  },
+  "jain": null,
+  "model_bytes": 357800,
+  "state_bytes": 715600,
+  "partition": {
+    "counts": [
+      [
+        32,
+        988,
+        0,
+        128,
+        0,
+        6,
+        0,
+        1,
+        1165,
+        0
+      ],
+      [
+        0,
+        211,
+        197,
+        959,
+        1199,
+        0,
+        1192,
+        824,
+        1,
+        196
+      ],
+      [
+        1167,
+        0,
+        1002,
+        109,
+        0,
+        956,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        4,
+        1,
+        238,
+        8,
+        375,
+        31,
+        1004
+      ]
+    ],
+    "sizes": [
+      2320,
+      4779,
+      3237,
+      1664
+    ],
+    "mean_entropy": 0.5353084002820886,
+    "missing": 11,
+    "size_cv": 0.4500331675019652
+  },
+  "wall_seconds": 375.3590000000004,
+  "time_kind": "modelled"
+}

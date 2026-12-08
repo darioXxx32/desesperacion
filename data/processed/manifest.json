@@ -1,0 +1,36 @@
+{
+  "seed": 42,
+  "source": "https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/",
+  "counts": {
+    "train": 60000,
+    "test_pool": 10000,
+    "public": 2000,
+    "test_eval": 8000,
+    "per_client": 15000,
+    "smoke_per_client": 2500,
+    "smoke_public": 600,
+    "smoke_eval": 400
+  },
+  "dataset_stats": {
+    "mean": 0.286041,
+    "std": 0.353024
+  },
+  "files": {
+    "iid/c1.npz": "4fa2b3e4db172fbac9a133dc93fc1099ba62316acf0d5220322555ffd6e30324",
+    "iid/c2.npz": "4d5d3a192cfcec2adf838ff8cb1ac3d1279017ef2d97ab514573dce398e6fb03",
+    "iid/c3.npz": "68428ba649ab090caffded215a0377eecc23d51003294f807545f92657c2ce58",
+    "iid/c4.npz": "94946e198a5813cc9dcb414f3ee4042ee8ac12ab69240a496f49952be07aa788",
+    "noniid/c1.npz": "83f5028ca20380104cbdf68e7af4c9aaefc30745334caa4e59b7585da31cee56",
+    "noniid/c2.npz": "201089d78ba8ad1cca5b8e867efd4d69be93564e49bbc3aef1a725d5b71cb2ef",
+    "noniid/c3.npz": "aa0b4845fc31cbdf6d375ce0631f7d4aca50fe585abbaf406f8842fdb5a0f21b",
+    "noniid/c4.npz": "9d9665eeefd607c414dff976dee5e9820a83f3c8a28cf71c9a4c8fe5c4532f80",
+    "public.npz": "95aa3d0f7daa10a9c349cfb87f76a3ec88a84032a46dadf09a86683174ee6fd5",
+    "smoke/c1.npz": "ca90c00a4ab528b3fe883a40f71866c0acda3181f6677831fbecb90c331eb154",
+    "smoke/c2.npz": "926690079eff21fe0fe9b0aa9693333d61cec9c2453d8a1411f0416f427df5f9",
+    "smoke/c3.npz": "29d999ac00290406b16b244febfb70fceb30e3307df954df8a9fc579ba25338c",
+    "smoke/c4.npz": "64d775fee8bea9e453e68e12806e92d7803d63164dcaad3cc27b1bc65f6cca45",
+    "smoke/public.npz": "be8ce298c8963c518beb3d255882431f6080ed17463d27e7b829a4944b793646",
+    "smoke/test.npz": "e3e18fd6869d0302fee46b4af50f3068dc96cd8a68b1aa9e51cf739dbfd9195d",
+    "test.npz": "d5ac1e22e44a97bcf38ced27ed26b77989376225b29f6631f039b32d84918c83"
+  }
+}

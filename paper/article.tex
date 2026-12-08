@@ -1,0 +1,233 @@
+\documentclass[engproc,proceedingpaper,submit,moreauthors]{Definitions/mdpi}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+\datereceived{ }
+\daterevised{ }
+\dateaccepted{ }
+\datepublished{ }
+
+\input{numbers}
+\providecommand{\TitleCitation}[1]{}
+\providecommand{\AuthorCitation}[1]{}
+
+\Title{Who Should Aggregate? Traditional, Centralized and Semidecentralized Federated Learning with a Hysteresis Aggregator-Selection Policy under Dirichlet Non-IID Data}
+\TitleCitation{Who Should Aggregate?}
+% Team: replace with the real names, initials and e-mails.
+\Author{Author One \textsuperscript{1}, Author Two \textsuperscript{1}, Author Three \textsuperscript{1} and Author Four \textsuperscript{1,}*}
+\AuthorNames{Author One, Author Two, Author Three and Author Four}
+\AuthorCitation{One, A.; Two, A.; Three, A.; Four, A.}
+\address{%
+\textsuperscript{1} \quad School of Mathematical and Computational Sciences, Yachay Tech University, Urcuquí, Ecuador}
+\corres{Correspondence: author.four@yachaytech.edu.ec}
+
+\abstract{Federated learning (FL) keeps data on the clients, but it still has to decide where the model is aggregated. We compare traditional training on pooled data, centralized FL (CenFL) with a fixed server, and semidecentralized FL, where one client aggregates each round. Three aggregation methods (FedAvg, FedAvgM and FedAdam) and three aggregator-selection policies are tested: round-robin (RR), a uniform lottery and HR, a hysteresis rule with forced relay that keeps the aggregator while its estimated cost stays within 25\% of the best candidate. The grid covers Fashion-MNIST, CIFAR-10 and UCI HAR, Dirichlet partitions with $\alpha \in \{10, 1, 0.5, 0.1\}$ and three seeds (441 runs). The selection policy does not change accuracy: for a given seed, method and $\alpha$ all federated variants reach the same model. Strong heterogeneity ($\alpha = 0.1$) costs 2 to 10 points with respect to $\alpha = 10$, and no aggregation method wins on every dataset. Policies differ in cost: on CIFAR-10 at $\alpha = 0.5$ with FedAdam, HR needs 122.6~s of modelled run time against 207.3~s for RR, with fewer handoffs and less traffic, at the price of a less even share of the aggregator role (Jain index 0.48 against 1.00). A planned client failure and a parameter sweep confirm these trends.}
+\keyword{federated learning; semidecentralized learning; aggregator selection; non-IID data; Dirichlet partition; FedAvg; FedAvgM; FedAdam}
+
+\begin{document}
+
+\section{Introduction}
+
+Machine learning usually assumes that the training data sit in one place. Federated learning drops that assumption: clients keep their data, train locally and send model updates to an aggregator, which combines them into a global model~\cite{mcmahan2017,kairouz2021}. In the common centralized form (CenFL) the aggregator is a fixed server. That server is a single point of failure and a communication bottleneck, and it may not exist at all in a group of peers. A semidecentralized system keeps one aggregator per round but lets a client take that role for a while and hand it over to another client later. The learning rule can stay exactly the same; what changes is who aggregates, what has to move when the role changes, and how the system reacts when the aggregator disappears.
+
+This raises a question that the learning algorithm alone does not answer: which client should aggregate in each round? A simple rotation spreads the work evenly but moves the role, and with it any server optimizer state, every round. A random draw needs no information but can pick a slow client. A policy that looks at measured bandwidth can save time, but if it always picks the fastest client it concentrates the work and the risk on one machine.
+
+We compare three learning paradigms (traditional training on pooled data, CenFL and semidecentralized FL), three aggregation methods (FedAvg~\cite{mcmahan2017}, FedAvgM~\cite{hsu2019} and FedAdam~\cite{reddi2021}) and three aggregator-selection policies: round-robin, a uniform lottery and a policy we propose, HR (\emph{hysteresis with relay}). HR keeps the current aggregator while its estimated cost stays within a margin of the best candidate, forces a relay after a fixed number of consecutive turns, and keeps a client that failed in the role out of the selection for a few rounds. The experiments cover three datasets (Fashion-MNIST, CIFAR-10 and UCI HAR), Dirichlet partitions with $\alpha \in \{10, 1, 0.5, 0.1\}$ and three seeds per condition, for 441 runs. We report learning quality and system cost side by side, and we add a small fault experiment and a sensitivity sweep of HR's two main parameters.
+
+The contribution is a controlled, reproducible comparison with all code, a live control panel and the raw results, and a selection rule simple enough to reason about by hand. We do not claim that HR is new as an idea: hysteresis and turn limits are standard tools for avoiding oscillation and starvation. The point is to see how far such a rule goes in this setting and what it trades.
+
+\section{Related Work}
+
+FedAvg~\cite{mcmahan2017} averages client models weighted by their number of samples and remains the reference method. Its accuracy drops when client data are not identically distributed; Hsu et al.~\cite{hsu2019} made the Dirichlet partition the usual way to control this heterogeneity and showed that server momentum (FedAvgM) helps. Reddi et al.~\cite{reddi2021} treat the averaged update as a pseudo-gradient and apply adaptive optimizers on the server, which gives FedAdam. Both FedAvgM and FedAdam keep state on the aggregator (a momentum buffer, or first and second moments), and that state is exactly what a semidecentralized system has to carry from one aggregator to the next. Other corrections for client drift, such as SCAFFOLD~\cite{karimireddy2020}, also add state and are outside our scope. Surveys~\cite{kairouz2021,li2020} separate this statistical heterogeneity from system heterogeneity (bandwidth, compute, availability), which is the side our policy addresses.
+
+Removing the fixed server has been studied from several directions. Fully decentralized training replaces the aggregator with gossip between neighbours~\cite{lian2017,lalitha2018}, and recent surveys organize these architectures~\cite{beltran2023}. Hierarchical schemes add intermediate aggregators between clients and cloud~\cite{liu2020}. Resource-aware client selection, such as FedCS~\cite{nishio2019}, chooses which clients train in a round from their reported resources. Our setting sits in between: every client trains in every round, and the decision is only which one aggregates. We measure the balance of that role with Jain's fairness index~\cite{jain1984}.
+
+\section{Methodology}
+
+\subsection{System and Paradigms}
+
+Figure~\ref{fig:system} shows the three paradigms. In \textbf{traditional} training one model sees the pooled training data of all clients. In \textbf{CenFL} a fixed server sends the global model to $K$ clients, each trains on its own data and returns its model, and the server aggregates. In the \textbf{semidecentralized} paradigm the same round happens, but the aggregator is one of the clients, chosen at the start of each round by the selection policy. When the role moves, the previous aggregator sends the global model and the optimizer state to the new one (a \emph{handoff}). If the aggregator disconnects, the most recent model held by a live client is used and the server optimizer state is reset; the panel and the logs record this as a recovery event.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=6mm and 8mm,
+  box/.style={draw, rounded corners=2pt, minimum width=14mm, minimum height=7mm, font=\footnotesize, align=center},
+  agg/.style={box, fill=black!12, thick},
+  arr/.style={-{Latex[length=1.6mm]}, thin}]
+\node[box] (t) {pooled data\\one model};
+\node[font=\footnotesize\bfseries, above=1mm of t] {Traditional};
+\node[agg, right=22mm of t] (s) {server};
+\node[font=\footnotesize\bfseries, above=1mm of s] {CenFL};
+\node[box, below left=7mm and 1mm of s] (a1) {$c_1$};
+\node[box, below=7mm of s] (a2) {$c_2$};
+\node[box, below right=7mm and 1mm of s] (a3) {$c_3$};
+\foreach \c in {a1,a2,a3} {\draw[arr] (s) -- (\c); \draw[arr] (\c) -- (s);}
+\node[agg, right=36mm of s] (b2) {$c_2$\\aggregator};
+\node[font=\footnotesize\bfseries, above=1mm of b2] {Semidecentralized};
+\node[box, below left=7mm and 1mm of b2] (b1) {$c_1$};
+\node[box, below right=7mm and 1mm of b2] (b3) {$c_3$};
+\node[box, below=7mm of b2] (b4) {$c_4$};
+\foreach \c in {b1,b3,b4} {\draw[arr] (b2) -- (\c); \draw[arr] (\c) -- (b2);}
+\draw[arr, dashed, thick] (b2.east) to[bend left=35] node[right, font=\scriptsize, align=left] {handoff:\\model + state} (b3.east);
+\end{tikzpicture}
+\caption{The three paradigms. Traditional training uses pooled data. CenFL keeps data on the clients and aggregates on a fixed server. In the semidecentralized paradigm one client aggregates; the selection policy decides which, and a change of aggregator moves the global model and the server optimizer state (dashed arrow).\label{fig:system}}
+\end{figure}
+
+\subsection{Aggregation Methods}
+
+Let $\mathbf{w}^t$ be the global model at round $t$, $\mathbf{w}_k^{t+1}$ the model of client $k$ after local training, and $n_k$ its number of samples, with $n = \sum_k n_k$. The three methods share the averaged update
+\begin{equation}
+\Delta^t = \sum_{k=1}^{K} \frac{n_k}{n}\left(\mathbf{w}_k^{t+1} - \mathbf{w}^t\right).
+\end{equation}
+\textbf{FedAvg} applies it directly, $\mathbf{w}^{t+1} = \mathbf{w}^t + \Delta^t$. \textbf{FedAvgM} keeps a momentum buffer, $\mathbf{m}^{t} = \beta\,\mathbf{m}^{t-1} + \Delta^t$ and $\mathbf{w}^{t+1} = \mathbf{w}^t + \eta\,\mathbf{m}^t$, with $\beta = 0.9$ and $\eta = 1$. \textbf{FedAdam} keeps first and second moments,
+\begin{equation}
+\mathbf{m}^t = \beta_1 \mathbf{m}^{t-1} + (1-\beta_1)\Delta^t,\quad
+\mathbf{v}^t = \beta_2 \mathbf{v}^{t-1} + (1-\beta_2)(\Delta^t)^2,\quad
+\mathbf{w}^{t+1} = \mathbf{w}^t + \eta\,\frac{\mathbf{m}^t}{\sqrt{\mathbf{v}^t} + \tau},
+\end{equation}
+with $\eta = 0.01$ and $\tau = 10^{-3}$. FedAvg carries no state between rounds, FedAvgM carries one model-sized buffer and FedAdam two; a handoff therefore moves one, two or three model-sized tensors.
+
+\subsection{Aggregator-Selection Policies}
+
+\textbf{Round-robin (RR)} picks the next available client in the cyclic order $c_1, \dots, c_K$. \textbf{Lottery} draws uniformly among the available clients. Neither uses any measurement.
+
+\textbf{HR (hysteresis with relay)} estimates, for each candidate $i$, the time it would cost to make $i$ the aggregator:
+\begin{equation}
+c_i = \frac{8\left[\,2(K_e-1)\,B_{\mathrm{model}} + \mathbb{1}[i \neq p]\,B_{\mathrm{state}}\right]}{10^6\, b_i} + g_i,
+\end{equation}
+where $K_e$ is the number of candidates, $B_{\mathrm{model}}$ and $B_{\mathrm{state}}$ are the sizes in bytes of the model and of everything a handoff moves, $p$ is the current aggregator, $b_i$ is an exponentially weighted average (weight 0.5) of the bandwidth that client $i$ reports in Mbps, and $g_i$ the same for its aggregation time. The numerator counts the models the aggregator sends and receives, plus the handoff when $i$ is not already the aggregator. HR then applies three rules:
+\begin{enumerate}
+\item \emph{Margin.} Keep $p$ if it has served fewer than $T$ consecutive rounds and $c_p \le (1+h)\min_j c_j$.
+\item \emph{Relay.} If $p$ has served $T$ consecutive rounds, choose the cheapest candidate other than $p$.
+\item \emph{Cooldown.} A client that fails as aggregator, or disconnects while holding the role, is left out of the next $R$ selections.
+\end{enumerate}
+Otherwise HR picks the cheapest candidate, with ties broken by identifier. We use $h = 0.25$, $T = 3$ and $R = 2$. The margin avoids paying a handoff for a small expected saving; the turn limit bounds how long one client carries the work and the risk; the cooldown avoids handing the role straight back to a client that has just failed. Section~\ref{sec:sweep} shows how $h$ and $T$ trade time against balance.
+
+\subsection{Data, Models and Training}
+
+We use Fashion-MNIST~\cite{xiao2017} (grayscale clothing images, 10 classes), CIFAR-10~\cite{krizhevsky2009} (colour images, 10 classes) and UCI HAR~\cite{anguita2013} (561 smartphone sensor features, 6 activities). For each run, 12{,}000 training samples are drawn with stratification, 2{,}000 further samples form a validation set and the official test set is used for evaluation. The training samples are split over $K = 4$ clients with a Dirichlet partition: for each class, the proportions assigned to the clients are drawn from $\mathrm{Dir}(\alpha\,\mathbf{1})$. With $\alpha = 10$ every client sees nearly every class in similar amounts; with $\alpha = 0.1$ most clients hold only one or two classes.
+
+The models are small on purpose, so that a CPU can run the full grid: a two-block CNN for Fashion-MNIST, a three-block CNN for CIFAR-10 and a multilayer perceptron with one hidden layer of 64 units for HAR. Clients train one local epoch per round with SGD (learning rate 0.05, batch size 32) for 20 rounds. Traditional training uses the same model and the same number of passes over the pooled data, so the training budget is equivalent across paradigms. Each condition is repeated with seeds 11, 22 and 33, which change the partition, the initialization and the simulated network.
+
+\subsection{Simulated Network and Cost Metrics}
+
+The grid runs in a simulator whose times are modelled, not measured. The four clients get base bandwidths of 20, 10, 5 and 2~Mbps and compute speeds of 1.5, 1.0, 0.7 and 0.5 (relative units), assigned by seed. Each client's bandwidth follows a log-AR(1) process ($\rho = 0.8$, $\sigma = 0.25$) around its base, and clients report it with 10\% noise. A transfer takes $8B/(10^6 b_{\mathrm{eff}}) + 0.02$~s, where $b_{\mathrm{eff}}$ divides the aggregator's bandwidth by the number of simultaneous transfers. The CenFL server has 100~Mbps and four times the reference compute speed, which reflects a dedicated machine. The same code also runs as real processes over encrypted TCP; the control panel uses that mode for the live demonstration.
+
+We report test accuracy and macro F1 for quality, and for cost: total bytes on the wire, modelled total time and communication time, number of handoffs and Jain's index of how many rounds each client aggregated~\cite{jain1984}. Tables give the mean and sample standard deviation over the three seeds.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Learning Quality}
+
+Tables~\ref{tab:acc-fashion}--\ref{tab:acc-har} give the test accuracy of every condition, and Figure~\ref{fig:quality} plots it against $\alpha$. The first observation is structural: CenFL, RR, Lottery and HR give exactly the same accuracy for the same seed, method and $\alpha$. This is expected. The policy decides \emph{where} the aggregation is computed, not \emph{what} is computed, and the handoff carries the server optimizer state, so FedAvgM and FedAdam continue from the same momentum and moment estimates whichever client holds the role. Quality and cost can therefore be analysed separately.
+
+Traditional training on pooled data is the upper reference on the two image datasets: 88.2\% on Fashion-MNIST and 61.2\% on CIFAR-10, against at most 87.4\% and 59.3\% for FL. On UCI HAR the gap disappears (93.9\% traditional, 94.5\% for FedAvg at $\alpha = 10$). Heterogeneity is the main factor. Moving from $\alpha = 10$ to $\alpha = 0.1$ costs about 7 points on Fashion-MNIST with FedAvg (86.8\% to 79.7\%), about 10 points on CIFAR-10 (59.3\% to 49.0\%) and 2.5 points on HAR, and the spread between seeds grows. Between $\alpha = 10$ and $\alpha = 0.5$ the loss is small on Fashion-MNIST and HAR.
+
+No aggregation method dominates. Server momentum and the adaptive server step help on Fashion-MNIST at $\alpha = 0.1$ (81.7\% for FedAvgM and FedAdam against 79.7\% for FedAvg), whereas plain FedAvg is the best method on CIFAR-10 at every $\alpha$ and on HAR at $\alpha = 10$. With three seeds, most differences between methods lie within one standard deviation, so we read them as tendencies rather than rankings.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/quality_vs_alpha.png}
+\caption{Test accuracy against $\alpha$ per dataset and aggregation method (mean $\pm$ standard deviation over seeds). The dashed line is traditional training. Axis labels are in Spanish, as produced by the analysis scripts.\label{fig:quality}}
+\end{figure}
+
+\input{tables/accuracy}
+
+\subsection{System Cost}
+
+Tables~\ref{tab:cost-fashion}--\ref{tab:cost-har} give the cost at $\alpha = 0.5$, and Figure~\ref{fig:time} shows the communication time. Cost does not depend on $\alpha$, because the payload size is fixed by the model and the simulated links do not depend on the data; Tables~\ref{tab:paired-fashion}--\ref{tab:paired-har} show identical paired differences at $\alpha = 0.1$ and $\alpha = 0.5$.
+
+Among the semidecentralized policies HR is the cheapest in every dataset and method. On Fashion-MNIST with FedAvg it needs 71.2~s of modelled run time, against 78.4~s for the lottery and 83.1~s for RR; on CIFAR-10 with FedAdam the totals are 122.6~s, 166.9~s and 207.3~s. Two effects add up. HR performs about 7 to 8 handoffs in 20 rounds against 19 for RR and about 12 for the lottery, and it keeps the role on fast clients, so the shared uplink of the aggregator is rarely the slowest one. The paired differences confirm that the saving holds seed by seed: HR minus RR is $-51.0 \pm 6.9$~s on CIFAR-10 with FedAvg and $-84.8 \pm 13.2$~s with FedAdam.
+
+The handoff cost grows with the aggregation method, because the optimizer state moves with the role: one model copy for FedAvg, two for FedAvgM and three for FedAdam. With FedAdam, RR moves 60.4~MiB on CIFAR-10, more than CenFL (54.6~MiB), while HR moves 47.8~MiB. CenFL, however, has the lowest run time in every case (97.5~s on CIFAR-10), since we model its server as a dedicated 100~Mbps machine; semidecentralized FL pays for removing that machine with the slower uplinks of the clients.
+
+The saving has a cost in balance. RR shares the role exactly (Jain index 1.00) and the lottery nearly so (0.91), whereas HR concentrates it (0.43 with FedAvg, 0.48 with FedAvgM and FedAdam): the fastest client aggregates most rounds, and the turn limit is what keeps the others involved.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/time_per_policy.png}
+\caption{Communication time per run by aggregation method and policy (mean $\pm$ standard deviation over seeds and $\alpha$). Turno rotatorio = RR, Loter\'ia = Lottery, servidor = CenFL server.\label{fig:time}}
+\end{figure}
+
+\input{tables/cost}
+
+\input{tables/paired}
+
+\subsection{Planned Fault}
+
+In the fault experiment (Table~\ref{tab:faults}) client c1 goes down during the aggregation of round 5 and comes back in round 9. Every policy recovers and the final accuracy is unchanged (86.2\% with FedAvg). RR is the policy most exposed to the fault, since its fixed rotation reaches c1 in every cycle: all three seeds needed one recovery, against one seed in three for HR and the lottery. HR keeps its advantage in cost, with 8.3 handoffs and 70.5~s against 20.0 handoffs and 81.6~s for RR.
+
+\input{tables/faults}
+
+\subsection{Sensitivity of HR}
+\label{sec:sweep}
+
+Table~\ref{tab:sweep} varies the margin $h$ and the turn limit $T$ on tuning seeds that are not used in the main grid. $T$ is the parameter that matters. With $T = 1$ the role moves every round and the Jain index reaches 0.50; with $T = 10$ it falls to 0.28 while the communication time drops only from 16.6~s to 15.2~s. The margin has a visible effect only when it is large ($h = 1$), where it keeps the holder longer within each turn window and raises the balance at equal time. Every HR setting stays far below RR (27.4~s) and the lottery (27.0~s), so the choice of $h$ and $T$ is a trade-off between balance and a small amount of time, not between HR and the baselines.
+
+\input{tables/sweep}
+
+\section{Discussion}
+
+The experiments separate two questions that are easy to mix up. Who aggregates is a systems decision: in this design it changes time, traffic and the distribution of work, but not the trained model. How to aggregate and how heterogeneous the data are, on the other hand, decide the accuracy. A team that changes the selection policy should therefore not expect a change in accuracy, and a team that sees one should look for a bug in the handoff of the optimizer state.
+
+HR wins on cost for a simple reason: it avoids paying a handoff when the expected saving is small, and it prefers clients with good links. The same reason explains its weakness. A policy that follows the cheapest client puts most of the load, and most of the exposure to failure, on that client. RR is the fair choice and the expensive one; the lottery sits in between. Which one is preferable depends on what the deployment values: if clients are phones with batteries, balance matters; if they are edge servers with similar owners, time matters more.
+
+Three limitations bound these conclusions. First, times are modelled with a simple link model, not measured; the same code runs over real TCP in the live demonstration, but the grid does not. Second, four clients and three seeds are few, and most differences between aggregation methods are within one standard deviation. Third, CenFL looks better than every semidecentralized variant here because we gave its server a fast link; with a slow or overloaded server the ranking could change, and that scenario was not tested.
+
+\section{Conclusions}
+
+We compared traditional training, CenFL and semidecentralized FL with three aggregation methods and three aggregator-selection policies on three datasets and four levels of Dirichlet heterogeneity. Pooled training remains the reference on the image datasets, and heterogeneity at $\alpha = 0.1$ is the largest source of accuracy loss; no aggregation method is best everywhere. The aggregator-selection policy does not affect accuracy but does affect cost. The proposed HR policy reduces modelled time, traffic and handoffs with respect to round-robin and a lottery in every dataset and method, keeps working after a client failure, and exposes one parameter, the turn limit, that trades this saving against a fairer share of the aggregator role. Natural next steps are measured rather than modelled times, more clients, and an energy or battery term in the cost.
+
+\vspace{6pt}
+
+\authorcontributions{All authors took part in the design, implementation, experiments and writing.}
+\funding{This research received no external funding.}
+\dataavailability{The code, the control panel, the raw run logs and the scripts that produce every table and figure are in the project repository.}
+\conflictsofinterest{The authors declare no conflicts of interest.}
+
+\begin{adjustwidth}{-\extralength}{0cm}
+\reftitle{References}
+\begin{thebibliography}{999}
+\bibitem[McMahan et~al.(2017)]{mcmahan2017}
+McMahan, B.; Moore, E.; Ramage, D.; Hampson, S.; Agüera y Arcas, B. Communication-Efficient Learning of Deep Networks from Decentralized Data. In Proceedings of the 20th International Conference on Artificial Intelligence and Statistics (AISTATS), Fort Lauderdale, FL, USA, 2017; pp. 1273--1282.
+\bibitem[Kairouz et~al.(2021)]{kairouz2021}
+Kairouz, P.; McMahan, H.B.; Avent, B.; et al. Advances and Open Problems in Federated Learning. {\em Found. Trends Mach. Learn.} {\bf 2021}, {\em 14}, 1--210.
+\bibitem[Hsu et~al.(2019)]{hsu2019}
+Hsu, T.M.H.; Qi, H.; Brown, M. Measuring the Effects of Non-Identical Data Distribution for Federated Visual Classification. {\em arXiv} {\bf 2019}, arXiv:1909.06335.
+\bibitem[Reddi et~al.(2021)]{reddi2021}
+Reddi, S.J.; Charles, Z.; Zaheer, M.; Garrett, Z.; Rush, K.; Konečný, J.; Kumar, S.; McMahan, H.B. Adaptive Federated Optimization. In Proceedings of the International Conference on Learning Representations (ICLR), Virtual, 2021.
+\bibitem[Karimireddy et~al.(2020)]{karimireddy2020}
+Karimireddy, S.P.; Kale, S.; Mohri, M.; Reddi, S.; Stich, S.; Suresh, A.T. SCAFFOLD: Stochastic Controlled Averaging for Federated Learning. In Proceedings of the 37th International Conference on Machine Learning (ICML), Virtual, 2020; pp. 5132--5143.
+\bibitem[Li et~al.(2020)]{li2020}
+Li, T.; Sahu, A.K.; Talwalkar, A.; Smith, V. Federated Learning: Challenges, Methods, and Future Directions. {\em IEEE Signal Process. Mag.} {\bf 2020}, {\em 37}, 50--60.
+\bibitem[Lian et~al.(2017)]{lian2017}
+Lian, X.; Zhang, C.; Zhang, H.; Hsieh, C.J.; Zhang, W.; Liu, J. Can Decentralized Algorithms Outperform Centralized Algorithms? A Case Study for Decentralized Parallel Stochastic Gradient Descent. In Proceedings of Advances in Neural Information Processing Systems 30 (NeurIPS), Long Beach, CA, USA, 2017.
+\bibitem[Lalitha et~al.(2018)]{lalitha2018}
+Lalitha, A.; Shekhar, S.; Javidi, T.; Koushanfar, F. Fully Decentralized Federated Learning. In Proceedings of the Third Workshop on Bayesian Deep Learning (NeurIPS), Montréal, QC, Canada, 2018.
+\bibitem[Beltrán et~al.(2023)]{beltran2023}
+Martínez Beltrán, E.T.; Pérez, M.Q.; Sánchez, P.M.S.; et al. Decentralized Federated Learning: Fundamentals, State of the Art, Frameworks, Trends, and Challenges. {\em IEEE Commun. Surv. Tutor.} {\bf 2023}, {\em 25}, 2983--3013.
+\bibitem[Liu et~al.(2020)]{liu2020}
+Liu, L.; Zhang, J.; Song, S.H.; Letaief, K.B. Client-Edge-Cloud Hierarchical Federated Learning. In Proceedings of the IEEE International Conference on Communications (ICC), Dublin, Ireland, 2020.
+\bibitem[Nishio and Yonetani(2019)]{nishio2019}
+Nishio, T.; Yonetani, R. Client Selection for Federated Learning with Heterogeneous Resources in Mobile Edge. In Proceedings of the IEEE International Conference on Communications (ICC), Shanghai, China, 2019.
+\bibitem[Jain et~al.(1984)]{jain1984}
+Jain, R.; Chiu, D.M.; Hawe, W.R. {\em A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems}; Technical Report DEC-TR-301; Digital Equipment Corporation: Hudson, MA, USA, 1984.
+\bibitem[Xiao et~al.(2017)]{xiao2017}
+Xiao, H.; Rasul, K.; Vollgraf, R. Fashion-MNIST: A Novel Image Dataset for Benchmarking Machine Learning Algorithms. {\em arXiv} {\bf 2017}, arXiv:1708.07747.
+\bibitem[Krizhevsky(2009)]{krizhevsky2009}
+Krizhevsky, A. {\em Learning Multiple Layers of Features from Tiny Images}; Technical Report; University of Toronto: Toronto, ON, Canada, 2009.
+\bibitem[Anguita et~al.(2013)]{anguita2013}
+Anguita, D.; Ghio, A.; Oneto, L.; Parra, X.; Reyes-Ortiz, J.L. A Public Domain Dataset for Human Activity Recognition Using Smartphones. In Proceedings of the 21st European Symposium on Artificial Neural Networks (ESANN), Bruges, Belgium, 2013; pp. 437--442.
+\end{thebibliography}
+\end{adjustwidth}
+\end{document}

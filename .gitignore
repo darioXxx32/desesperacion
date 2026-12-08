@@ -1,0 +1,32 @@
+# ======================================================================
+# The repo is shared with the team. Everything below stays ONLY on your
+# machine: it is excluded from git, so it never reaches the shared repo.
+# ======================================================================
+
+# your internal docs (plan, boundaries, checklists)
+private/
+
+# secrets: NEVER commit the key
+secret.key
+
+# local artifacts: run evidence, peer zips, raw data, generated shards
+runs/*
+!runs/.gitkeep
+client_out/
+client/config.json
+bundles/
+data/raw/*
+!data/raw/.gitkeep
+data/processed/**/*.npz
+
+# environments / caches
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# logs and LaTeX build files
+*.log
+paper/*.aux
+paper/*.out
+runs_tcp/

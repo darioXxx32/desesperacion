@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>En vivo · Panel de aprendizaje federado</title>
+  <link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+  <header class="top">
+    <h1 id="titulo"></h1>
+    <div class="top-row">
+      <nav id="nav"></nav>
+      <p id="estado" class="estado" role="status"></p>
+    </div>
+  </header>
+  <main id="principal">
+    <p id="error-global" role="alert" hidden></p>
+    <section id="vista-en-vivo" hidden></section>
+    <section id="vista-configurar" hidden></section>
+    <section id="vista-resultados" hidden></section>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

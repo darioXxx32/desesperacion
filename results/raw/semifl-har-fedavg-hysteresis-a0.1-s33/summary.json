@@ -1,0 +1,103 @@
+{
+  "status": "completed",
+  "config": {
+    "dataset": "har",
+    "paradigm": "semifl",
+    "method": "fedavg",
+    "policy": "hysteresis",
+    "alpha": 0.1,
+    "seed": 33,
+    "clients": 4,
+    "rounds": 20,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.05,
+    "momentum": 0.0,
+    "server_lr": 1.0,
+    "server_momentum": 0.9,
+    "adam_lr": 0.01,
+    "adam_tau": 0.001,
+    "max_train": 12000,
+    "hr_margin": 0.25,
+    "hr_max_turns": 3,
+    "hr_cooldown": 2,
+    "runtime": "sim",
+    "faults": []
+  },
+  "test": {
+    "loss": 0.23569397397230632,
+    "accuracy": 0.9046487953851374,
+    "macro_f1": 0.9002260417286044
+  },
+  "val_best_accuracy": 0.9551020408163265,
+  "rounds_committed": 20,
+  "rounds_skipped": 0,
+  "total_bytes": 18760728,
+  "bytes": {
+    "down": 8725920,
+    "up": 8725920,
+    "state": 1308888,
+    "wasted": 0
+  },
+  "bytes_per_round": 938036.4,
+  "seconds_total": 76.7678157042702,
+  "seconds_comm": 34.2663638642702,
+  "handoffs": 9,
+  "failovers": 0,
+  "counts": {
+    "c1": 0,
+    "c2": 15,
+    "c3": 5,
+    "c4": 0
+  },
+  "jain": 0.4,
+  "model_bytes": 145432,
+  "state_bytes": 145432,
+  "partition": {
+    "counts": [
+      [
+        4,
+        0,
+        868,
+        0,
+        127,
+        4
+      ],
+      [
+        561,
+        965,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        537,
+        0,
+        0,
+        902,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        19,
+        256,
+        1110,
+        1262
+      ]
+    ],
+    "sizes": [
+      1003,
+      1526,
+      1439,
+      2649
+    ],
+    "mean_entropy": 0.38147636306057797,
+    "missing": 10,
+    "size_cv": 0.42407762452159237
+  },
+  "wall_seconds": 7.890999999995984,
+  "time_kind": "modelled"
+}

@@ -1,0 +1,119 @@
+{
+  "status": "completed",
+  "config": {
+    "dataset": "fashion",
+    "paradigm": "semifl",
+    "method": "fedavg",
+    "policy": "hysteresis",
+    "alpha": 1.0,
+    "seed": 33,
+    "clients": 4,
+    "rounds": 20,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.05,
+    "momentum": 0.0,
+    "server_lr": 1.0,
+    "server_momentum": 0.9,
+    "adam_lr": 0.01,
+    "adam_tau": 0.001,
+    "max_train": 12000,
+    "hr_margin": 0.25,
+    "hr_max_turns": 3,
+    "hr_cooldown": 2,
+    "runtime": "sim",
+    "faults": []
+  },
+  "test": {
+    "loss": 0.37528240661621093,
+    "accuracy": 0.8659,
+    "macro_f1": 0.8665923124921241
+  },
+  "val_best_accuracy": 0.8725,
+  "rounds_committed": 20,
+  "rounds_skipped": 0,
+  "total_bytes": 10572840,
+  "bytes": {
+    "down": 4917600,
+    "up": 4917600,
+    "state": 737640,
+    "wasted": 0
+  },
+  "bytes_per_round": 528642.0,
+  "seconds_total": 62.61677671435438,
+  "seconds_comm": 19.738941514354373,
+  "handoffs": 9,
+  "failovers": 0,
+  "counts": {
+    "c1": 0,
+    "c2": 15,
+    "c3": 5,
+    "c4": 0
+  },
+  "jain": 0.4,
+  "model_bytes": 81960,
+  "state_bytes": 81960,
+  "partition": {
+    "counts": [
+      [
+        158,
+        381,
+        52,
+        10,
+        138,
+        213,
+        79,
+        535,
+        359,
+        159
+      ],
+      [
+        660,
+        569,
+        15,
+        795,
+        211,
+        355,
+        513,
+        182,
+        817,
+        491
+      ],
+      [
+        303,
+        39,
+        824,
+        148,
+        67,
+        228,
+        334,
+        290,
+        4,
+        398
+      ],
+      [
+        79,
+        211,
+        309,
+        247,
+        784,
+        404,
+        274,
+        193,
+        20,
+        152
+      ]
+    ],
+    "sizes": [
+      2084,
+      4608,
+      2635,
+      2673
+    ],
+    "mean_entropy": 0.8802522694531163,
+    "missing": 0,
+    "size_cv": 0.3684237696920139
+  },
+  "wall_seconds": 112.45300000000134,
+  "time_kind": "modelled"
+}

@@ -1,0 +1,132 @@
+{
+  "status": "completed",
+  "config": {
+    "dataset": "fashion",
+    "paradigm": "semifl",
+    "method": "fedadam",
+    "policy": "lottery",
+    "alpha": 0.5,
+    "seed": 33,
+    "clients": 4,
+    "rounds": 20,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.05,
+    "momentum": 0.0,
+    "server_lr": 1.0,
+    "server_momentum": 0.9,
+    "adam_lr": 0.01,
+    "adam_tau": 0.001,
+    "max_train": 12000,
+    "hr_margin": 0.25,
+    "hr_max_turns": 3,
+    "hr_cooldown": 2,
+    "runtime": "sim",
+    "faults": [
+      {
+        "round": 5,
+        "client": "c1",
+        "action": "down",
+        "phase": "aggregate"
+      },
+      {
+        "round": 9,
+        "client": "c1",
+        "action": "up",
+        "phase": "start"
+      }
+    ]
+  },
+  "test": {
+    "loss": 0.42075945663452147,
+    "accuracy": 0.86,
+    "macro_f1": 0.8599689873053833
+  },
+  "val_best_accuracy": 0.858,
+  "rounds_committed": 20,
+  "rounds_skipped": 0,
+  "total_bytes": 12621840,
+  "bytes": {
+    "down": 4589760,
+    "up": 4589760,
+    "state": 2704680,
+    "wasted": 737640
+  },
+  "bytes_per_round": 631092.0,
+  "seconds_total": 94.55988473628568,
+  "seconds_comm": 32.188882153428544,
+  "handoffs": 12,
+  "failovers": 1,
+  "counts": {
+    "c1": 4,
+    "c2": 6,
+    "c3": 6,
+    "c4": 4
+  },
+  "jain": 0.9615384615384616,
+  "model_bytes": 81960,
+  "state_bytes": 245880,
+  "partition": {
+    "counts": [
+      [
+        93,
+        1,
+        163,
+        14,
+        102,
+        0,
+        873,
+        527,
+        459,
+        1149
+      ],
+      [
+        786,
+        626,
+        113,
+        211,
+        270,
+        170,
+        144,
+        5,
+        0,
+        37
+      ],
+      [
+        4,
+        9,
+        735,
+        969,
+        6,
+        85,
+        4,
+        512,
+        29,
+        13
+      ],
+      [
+        317,
+        564,
+        189,
+        6,
+        822,
+        945,
+        179,
+        156,
+        712,
+        1
+      ]
+    ],
+    "sizes": [
+      3381,
+      2362,
+      2366,
+      3891
+    ],
+    "mean_entropy": 0.7203914241997352,
+    "missing": 2,
+    "size_cv": 0.25444507520542875
+  },
+  "wall_seconds": 40.40600000000268,
+  "time_kind": "modelled"
+}

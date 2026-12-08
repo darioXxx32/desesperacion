@@ -1,0 +1,119 @@
+{
+  "status": "completed",
+  "config": {
+    "dataset": "fashion",
+    "paradigm": "semifl",
+    "method": "fedavg",
+    "policy": "hysteresis",
+    "alpha": 0.1,
+    "seed": 33,
+    "clients": 4,
+    "rounds": 20,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.05,
+    "momentum": 0.0,
+    "server_lr": 1.0,
+    "server_momentum": 0.9,
+    "adam_lr": 0.01,
+    "adam_tau": 0.001,
+    "max_train": 12000,
+    "hr_margin": 0.25,
+    "hr_max_turns": 3,
+    "hr_cooldown": 2,
+    "runtime": "sim",
+    "faults": []
+  },
+  "test": {
+    "loss": 0.6567319305419922,
+    "accuracy": 0.766,
+    "macro_f1": 0.7563210577092117
+  },
+  "val_best_accuracy": 0.7925,
+  "rounds_committed": 20,
+  "rounds_skipped": 0,
+  "total_bytes": 10572840,
+  "bytes": {
+    "down": 4917600,
+    "up": 4917600,
+    "state": 737640,
+    "wasted": 0
+  },
+  "bytes_per_round": 528642.0,
+  "seconds_total": 83.81449100006866,
+  "seconds_comm": 19.738941514354373,
+  "handoffs": 9,
+  "failovers": 0,
+  "counts": {
+    "c1": 0,
+    "c2": 15,
+    "c3": 5,
+    "c4": 0
+  },
+  "jain": 0.4,
+  "model_bytes": 81960,
+  "state_bytes": 81960,
+  "partition": {
+    "counts": [
+      [
+        0,
+        77,
+        1150,
+        0,
+        0,
+        1153,
+        1176,
+        639,
+        203,
+        1199
+      ],
+      [
+        0,
+        0,
+        0,
+        1199,
+        28,
+        0,
+        13,
+        0,
+        0,
+        0
+      ],
+      [
+        1199,
+        0,
+        0,
+        0,
+        1171,
+        0,
+        10,
+        559,
+        0,
+        1
+      ],
+      [
+        1,
+        1123,
+        50,
+        1,
+        1,
+        47,
+        1,
+        2,
+        997,
+        0
+      ]
+    ],
+    "sizes": [
+      5597,
+      1240,
+      2940,
+      2223
+    ],
+    "mean_entropy": 0.4194351899785389,
+    "missing": 16,
+    "size_cv": 0.6221033021279653
+  },
+  "wall_seconds": 110.17199999999866,
+  "time_kind": "modelled"
+}

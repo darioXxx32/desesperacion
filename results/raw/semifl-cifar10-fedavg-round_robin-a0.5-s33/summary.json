@@ -1,0 +1,119 @@
+{
+  "status": "completed",
+  "config": {
+    "dataset": "cifar10",
+    "paradigm": "semifl",
+    "method": "fedavg",
+    "policy": "round_robin",
+    "alpha": 0.5,
+    "seed": 33,
+    "clients": 4,
+    "rounds": 20,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.05,
+    "momentum": 0.0,
+    "server_lr": 1.0,
+    "server_momentum": 0.9,
+    "adam_lr": 0.01,
+    "adam_tau": 0.001,
+    "max_train": 12000,
+    "hr_margin": 0.25,
+    "hr_max_turns": 3,
+    "hr_cooldown": 2,
+    "runtime": "sim",
+    "faults": []
+  },
+  "test": {
+    "loss": 1.2388932708740235,
+    "accuracy": 0.5578,
+    "macro_f1": 0.539986812898732
+  },
+  "val_best_accuracy": 0.582,
+  "rounds_committed": 20,
+  "rounds_skipped": 0,
+  "total_bytes": 49734200,
+  "bytes": {
+    "down": 21468000,
+    "up": 21468000,
+    "state": 6798200,
+    "wasted": 0
+  },
+  "bytes_per_round": 2486710.0,
+  "seconds_total": 204.1945323082448,
+  "seconds_comm": 141.7656092606257,
+  "handoffs": 19,
+  "failovers": 0,
+  "counts": {
+    "c1": 5,
+    "c2": 5,
+    "c3": 5,
+    "c4": 5
+  },
+  "jain": 1.0,
+  "model_bytes": 357800,
+  "state_bytes": 357800,
+  "partition": {
+    "counts": [
+      [
+        93,
+        1,
+        163,
+        14,
+        102,
+        0,
+        873,
+        527,
+        459,
+        1149
+      ],
+      [
+        786,
+        626,
+        113,
+        211,
+        270,
+        170,
+        144,
+        5,
+        0,
+        37
+      ],
+      [
+        4,
+        9,
+        735,
+        969,
+        6,
+        85,
+        4,
+        512,
+        29,
+        13
+      ],
+      [
+        317,
+        564,
+        189,
+        6,
+        822,
+        945,
+        179,
+        156,
+        712,
+        1
+      ]
+    ],
+    "sizes": [
+      3381,
+      2362,
+      2366,
+      3891
+    ],
+    "mean_entropy": 0.7203914241997352,
+    "missing": 2,
+    "size_cv": 0.25444507520542875
+  },
+  "wall_seconds": 353.8899999999994,
+  "time_kind": "modelled"
+}

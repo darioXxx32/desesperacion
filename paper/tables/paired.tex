@@ -1,0 +1,80 @@
+\begin{table}[H]
+\caption{Paired differences between HR and the baselines on Fashion-MNIST at $\alpha=0.1$ and $\alpha=0.5$: mean $\pm$ sample standard deviation of the per-seed differences (HR minus baseline). Negative time and traffic differences mean that HR is cheaper; positive Jain differences mean that HR shares the aggregator role more evenly.}
+\label{tab:paired-fashion}
+\centering
+\small
+\begin{tabular}{lclccc}
+\hline
+Method & $\alpha$ & Contrast & $\Delta$ time (s) & $\Delta$ traffic (MiB) & $\Delta$ Jain \\
+\hline
+FedAvg & 0.1 & HR $-$ RR & $-$11.8 $\pm$ 1.6 & $-$0.8 $\pm$ 0.0 & $-$0.57 $\pm$ 0.03 \\
+ & 0.1 & HR $-$ Lottery & $-$7.2 $\pm$ 1.8 & $-$0.3 $\pm$ 0.2 & $-$0.48 $\pm$ 0.09 \\
+ & 0.5 & HR $-$ RR & $-$11.8 $\pm$ 1.6 & $-$0.8 $\pm$ 0.0 & $-$0.57 $\pm$ 0.03 \\
+ & 0.5 & HR $-$ Lottery & $-$7.2 $\pm$ 1.8 & $-$0.3 $\pm$ 0.2 & $-$0.48 $\pm$ 0.09 \\
+\hline
+FedAvgM & 0.1 & HR $-$ RR & $-$15.8 $\pm$ 2.4 & $-$1.9 $\pm$ 0.0 & $-$0.52 $\pm$ 0.00 \\
+ & 0.1 & HR $-$ Lottery & $-$8.8 $\pm$ 1.7 & $-$0.7 $\pm$ 0.2 & $-$0.43 $\pm$ 0.07 \\
+ & 0.5 & HR $-$ RR & $-$15.8 $\pm$ 2.4 & $-$1.9 $\pm$ 0.0 & $-$0.52 $\pm$ 0.00 \\
+ & 0.5 & HR $-$ Lottery & $-$8.8 $\pm$ 1.7 & $-$0.7 $\pm$ 0.2 & $-$0.43 $\pm$ 0.07 \\
+\hline
+FedAdam & 0.1 & HR $-$ RR & $-$19.6 $\pm$ 3.0 & $-$2.9 $\pm$ 0.1 & $-$0.52 $\pm$ 0.00 \\
+ & 0.1 & HR $-$ Lottery & $-$10.2 $\pm$ 1.7 & $-$1.2 $\pm$ 0.4 & $-$0.43 $\pm$ 0.07 \\
+ & 0.5 & HR $-$ RR & $-$19.6 $\pm$ 3.0 & $-$2.9 $\pm$ 0.1 & $-$0.52 $\pm$ 0.00 \\
+ & 0.5 & HR $-$ Lottery & $-$10.2 $\pm$ 1.7 & $-$1.2 $\pm$ 0.4 & $-$0.43 $\pm$ 0.07 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Paired differences between HR and the baselines on CIFAR-10 at $\alpha=0.1$ and $\alpha=0.5$: mean $\pm$ sample standard deviation of the per-seed differences (HR minus baseline). Negative time and traffic differences mean that HR is cheaper; positive Jain differences mean that HR shares the aggregator role more evenly.}
+\label{tab:paired-cifar10}
+\centering
+\small
+\begin{tabular}{lclccc}
+\hline
+Method & $\alpha$ & Contrast & $\Delta$ time (s) & $\Delta$ traffic (MiB) & $\Delta$ Jain \\
+\hline
+FedAvg & 0.1 & HR $-$ RR & $-$51.0 $\pm$ 6.9 & $-$3.6 $\pm$ 0.2 & $-$0.57 $\pm$ 0.03 \\
+ & 0.1 & HR $-$ Lottery & $-$31.2 $\pm$ 7.8 & $-$1.1 $\pm$ 0.7 & $-$0.48 $\pm$ 0.09 \\
+ & 0.5 & HR $-$ RR & $-$51.0 $\pm$ 6.9 & $-$3.6 $\pm$ 0.2 & $-$0.57 $\pm$ 0.03 \\
+ & 0.5 & HR $-$ Lottery & $-$31.2 $\pm$ 7.8 & $-$1.1 $\pm$ 0.7 & $-$0.48 $\pm$ 0.09 \\
+\hline
+FedAvgM & 0.1 & HR $-$ RR & $-$68.0 $\pm$ 10.3 & $-$8.2 $\pm$ 0.0 & $-$0.52 $\pm$ 0.00 \\
+ & 0.1 & HR $-$ Lottery & $-$38.0 $\pm$ 7.3 & $-$3.2 $\pm$ 1.0 & $-$0.43 $\pm$ 0.07 \\
+ & 0.5 & HR $-$ RR & $-$68.0 $\pm$ 10.3 & $-$8.2 $\pm$ 0.0 & $-$0.52 $\pm$ 0.00 \\
+ & 0.5 & HR $-$ Lottery & $-$38.0 $\pm$ 7.3 & $-$3.2 $\pm$ 1.0 & $-$0.43 $\pm$ 0.07 \\
+\hline
+FedAdam & 0.1 & HR $-$ RR & $-$84.8 $\pm$ 13.2 & $-$12.6 $\pm$ 0.6 & $-$0.52 $\pm$ 0.00 \\
+ & 0.1 & HR $-$ Lottery & $-$44.4 $\pm$ 7.2 & $-$5.1 $\pm$ 1.8 & $-$0.43 $\pm$ 0.07 \\
+ & 0.5 & HR $-$ RR & $-$84.8 $\pm$ 13.2 & $-$12.6 $\pm$ 0.6 & $-$0.52 $\pm$ 0.00 \\
+ & 0.5 & HR $-$ Lottery & $-$44.4 $\pm$ 7.2 & $-$5.1 $\pm$ 1.8 & $-$0.43 $\pm$ 0.07 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Paired differences between HR and the baselines on UCI HAR at $\alpha=0.1$ and $\alpha=0.5$: mean $\pm$ sample standard deviation of the per-seed differences (HR minus baseline). Negative time and traffic differences mean that HR is cheaper; positive Jain differences mean that HR shares the aggregator role more evenly.}
+\label{tab:paired-har}
+\centering
+\small
+\begin{tabular}{lclccc}
+\hline
+Method & $\alpha$ & Contrast & $\Delta$ time (s) & $\Delta$ traffic (MiB) & $\Delta$ Jain \\
+\hline
+FedAvg & 0.1 & HR $-$ RR & $-$20.9 $\pm$ 2.8 & $-$1.5 $\pm$ 0.1 & $-$0.57 $\pm$ 0.03 \\
+ & 0.1 & HR $-$ Lottery & $-$12.7 $\pm$ 3.1 & $-$0.5 $\pm$ 0.3 & $-$0.48 $\pm$ 0.09 \\
+ & 0.5 & HR $-$ RR & $-$20.9 $\pm$ 2.8 & $-$1.5 $\pm$ 0.1 & $-$0.57 $\pm$ 0.03 \\
+ & 0.5 & HR $-$ Lottery & $-$12.7 $\pm$ 3.1 & $-$0.5 $\pm$ 0.3 & $-$0.48 $\pm$ 0.09 \\
+\hline
+FedAvgM & 0.1 & HR $-$ RR & $-$27.8 $\pm$ 4.2 & $-$3.3 $\pm$ 0.0 & $-$0.52 $\pm$ 0.00 \\
+ & 0.1 & HR $-$ Lottery & $-$15.5 $\pm$ 3.0 & $-$1.3 $\pm$ 0.4 & $-$0.43 $\pm$ 0.07 \\
+ & 0.5 & HR $-$ RR & $-$27.8 $\pm$ 4.2 & $-$3.3 $\pm$ 0.0 & $-$0.52 $\pm$ 0.00 \\
+ & 0.5 & HR $-$ Lottery & $-$15.5 $\pm$ 3.0 & $-$1.3 $\pm$ 0.4 & $-$0.43 $\pm$ 0.07 \\
+\hline
+FedAdam & 0.1 & HR $-$ RR & $-$34.6 $\pm$ 5.4 & $-$5.1 $\pm$ 0.2 & $-$0.52 $\pm$ 0.00 \\
+ & 0.1 & HR $-$ Lottery & $-$18.1 $\pm$ 2.9 & $-$2.1 $\pm$ 0.7 & $-$0.43 $\pm$ 0.07 \\
+ & 0.5 & HR $-$ RR & $-$34.6 $\pm$ 5.4 & $-$5.1 $\pm$ 0.2 & $-$0.52 $\pm$ 0.00 \\
+ & 0.5 & HR $-$ Lottery & $-$18.1 $\pm$ 2.9 & $-$2.1 $\pm$ 0.7 & $-$0.43 $\pm$ 0.07 \\
+\hline
+\end{tabular}
+\end{table}

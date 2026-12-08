@@ -1,0 +1,26 @@
+\begin{table}[H]
+\caption{HR parameter sweep on Fashion-MNIST at $\alpha=0.5$ with FedAvg, on tuning seeds that do not overlap the evaluation seeds (mean $\pm$ sample standard deviation over seeds). $h$ is the hysteresis margin and $T$ the maximum number of consecutive successful turns before the role moves; RR and Lottery are the baselines. The Jain index measures how evenly the aggregator role is shared (1 = equal shares); communication time is the modelled transfer time.}
+\label{tab:sweep}
+\centering
+\small
+\begin{tabular}{lcccc}
+\hline
+Policy & Margin $h$ & Max turns $T$ & Jain index & Communication time (s) \\
+\hline
+HR & 0 & 1 & 0.50 $\pm$ 0.00 & 16.6 $\pm$ 1.6 \\
+HR & 0 & 3 & 0.40 $\pm$ 0.00 & 15.8 $\pm$ 1.6 \\
+HR & 0 & 10 & 0.28 $\pm$ 0.00 & 15.2 $\pm$ 1.6 \\
+\hline
+HR & 0.25 & 1 & 0.50 $\pm$ 0.00 & 16.6 $\pm$ 1.6 \\
+HR & 0.25 & 3 & 0.41 $\pm$ 0.02 & 15.8 $\pm$ 1.5 \\
+HR & 0.25 & 10 & 0.29 $\pm$ 0.02 & 15.2 $\pm$ 1.6 \\
+\hline
+HR & 1 & 1 & 0.50 $\pm$ 0.00 & 16.6 $\pm$ 1.6 \\
+HR & 1 & 3 & 0.48 $\pm$ 0.00 & 15.6 $\pm$ 1.6 \\
+HR & 1 & 10 & 0.41 $\pm$ 0.05 & 15.2 $\pm$ 1.6 \\
+\hline
+RR & -- & -- & 1.00 $\pm$ 0.00 & 27.4 $\pm$ 2.3 \\
+Lottery & -- & -- & 0.92 $\pm$ 0.05 & 27.0 $\pm$ 2.6 \\
+\hline
+\end{tabular}
+\end{table}
