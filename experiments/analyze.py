@@ -31,6 +31,7 @@ METRICS = (
     ("seconds_total", "Tiempo total (s)", "seconds"),
     ("seconds_comm", "Tiempo de comunicación (s)", "seconds"),
     ("handoffs", "Traspasos", "count"),
+    ("updates_per_mib", "Aportes válidos por MiB", "ratio"),
     ("jain", "Índice de Jain", "jain"),
     ("rounds_to_90", "Rondas hasta el 90 %", "rounds"),
 )
@@ -41,7 +42,7 @@ RUN_FIELDS = (
     "run_id", "dataset", "paradigm", "policy", "method", "alpha", "seed",
     "status", "test_accuracy", "test_macro_f1", "test_loss", "total_bytes",
     "bytes_per_round", "state_bytes", "seconds_total", "seconds_comm",
-    "handoffs", "jain", "rounds_to_90",
+    "handoffs", "updates_per_mib", "jain", "rounds_to_90",
 )
 SUMMARY_FIELDS = ("dataset", "paradigm", "policy", "method", "alpha",
                   "metric", "mean", "std", "n")
@@ -54,15 +55,15 @@ PAIRED_FIELDS = (
 
 DATASET_LABELS = {"fashion": "Fashion-MNIST", "cifar10": "CIFAR-10",
                   "har": "HAR", "synthetic": "Sintético"}
-VARIANTS = ("round_robin", "lottery", "hysteresis", "cenfl", "traditional")
+VARIANTS = ("round_robin", "lottery", "hysteresis", "adaptive", "cenfl", "traditional")
 VARIANT_LABELS = {"round_robin": "Turno rotatorio", "lottery": "Lotería",
-                  "hysteresis": "HR (histéresis)", "cenfl": "CenFL (servidor)",
+                  "hysteresis": "HR (histéresis)", "adaptive": "Score adaptativo", "cenfl": "CenFL (servidor)",
                   "traditional": "Tradicional"}
 # Okabe-Ito, colour-blind safe; one colour per policy/paradigm.
 VARIANT_COLORS = {"round_robin": "#E69F00", "lottery": "#CC79A7",
-                  "hysteresis": "#009E73", "cenfl": "#0072B2",
+                  "hysteresis": "#009E73", "adaptive": "#D55E00", "cenfl": "#0072B2",
                   "traditional": "#000000"}
-VARIANT_MARKERS = {"round_robin": "o", "lottery": "^", "hysteresis": "v",
+VARIANT_MARKERS = {"round_robin": "o", "lottery": "^", "hysteresis": "v", "adaptive": "P",
                    "cenfl": "s", "traditional": "D"}
 OKABE = ("#0072B2", "#D55E00", "#009E73", "#CC79A7",
          "#E69F00", "#56B4E9", "#000000")
@@ -191,6 +192,25 @@ def _test_metric(summary: dict, key: str):
     return _number(summary.get(f"test_{key}"))
 
 
+def _updates_per_mib(run_dir: Path, summary: dict):
+    """Accepted updates per MiB of traffic (AV/MiB). Older runs lack `updates_ok`: it is
+    recounted from the participants of their round_committed events. None for traditional."""
+    if summary.get("updates_per_mib") is not None:
+        return _number(summary.get("updates_per_mib"))
+    total = _number(summary.get("total_bytes"))
+    if not total:
+        return None
+    updates = 0
+    try:
+        with open(run_dir / "events.jsonl", encoding="utf-8") as handle:
+            for line in handle:
+                if '"round_committed"' in line:
+                    updates += len(json.loads(line).get("participants") or [])
+    except (OSError, ValueError):
+        return None
+    return updates * 2**20 / total if updates else None
+
+
 def read_run(run_dir) -> tuple[dict | None, str]:
     """Return (run, "") or (None, reason) when the run cannot be used."""
     run_dir = Path(run_dir)
@@ -264,6 +284,7 @@ def read_run(run_dir) -> tuple[dict | None, str]:
         "seconds_total": _number(summary.get("seconds_total")),
         "seconds_comm": _number(summary.get("seconds_comm")),
         "handoffs": _number(summary.get("handoffs")),
+        "updates_per_mib": _updates_per_mib(run_dir, summary),
         "jain": _number(summary.get("jain")),
         "rounds_to_90": None,
         "val_best_accuracy": val_best,
@@ -434,6 +455,8 @@ def _format_value(metric: str, value) -> str:
     if kind == "bytes":
         return f"{value:,.0f}"
     if kind == "seconds":
+        return f"{value:.2f}"
+    if kind == "ratio":
         return f"{value:.2f}"
     if kind == "jain":
         return f"{value:.4f}"

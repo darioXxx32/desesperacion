@@ -24,7 +24,7 @@ export const methodClass = (method) => seriesClass(methodRank(method));
 export const methodShape = (method) => SHAPES[methodRank(method) % SERIES];
 
 // Policy groups of the communication and Jain charts, in display order.
-export const POLICY_GROUP_ORDER = ["cenfl", "round_robin", "lottery", "hysteresis"];
+export const POLICY_GROUP_ORDER = ["cenfl", "round_robin", "lottery", "adaptive", "hysteresis"];
 export function policyGroupOrder(values = []) {
   const present = new Set(values);
   return POLICY_GROUP_ORDER.filter((v) => present.has(v));

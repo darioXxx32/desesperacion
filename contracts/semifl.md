@@ -41,6 +41,13 @@ and, in tests, inject fakes that satisfy the types. Do not write a substitute fo
     within `hr_margin` of the best, move the role after `hr_max_turns` consecutive turns, and exclude a node that failed
     for `hr_cooldown` selections. Full definition in `contracts/didactic.md`.
     - `scores` holds every eligible score; `reason` says which term decided.
+  - adaptive (the team's resource score, ported from their `AggregatorSelector`): score = 0.30 (1 - cpu/100)
+    + 0.20 (1 - ram/100) + 0.25 / (1 + latency_ms/100) + 0.15 reliability + 0.10 / (1 + times selected); the highest
+    score wins, ties go to the lowest id. reliability = committed turns / turns as aggregator, 1 before the first turn.
+    Inputs come from `SelectionContext.resources` {id: Resources(cpu, ram, latency_ms)}: modelled by
+    `SimNetwork.resources(id, round)` in simulation, measured by the `RESOURCES` RPC (psutil, RTT of the call) in TCP.
+    A client without cpu or ram is skipped; with nobody measured the least selected client wins. The Decision sets
+    `higher_is_better=True` and `terms` {id: {cpu_free, ram_free, network, reliability, fairness}} (weighted parts).
 
 ### learning: `semifl/models.py`, `semifl/training.py`
 - `build_model(input_shape, num_classes) -> nn.Module`: (1,28,28) the 20,490-parameter CNN of `common/model.py` (reuse it); (3,32,32) a CNN
@@ -95,7 +102,7 @@ and, in tests, inject fakes that satisfy the types. Do not write a substitute fo
 
 ### experiments: `experiments/grid.py`, `experiments/analyze.py`
 - `grid.py --profile smoke|preliminary|full [--jobs N] [--out results/raw] [--list]`: resumable (skips configs whose summary is completed); one subprocess per worker, 1 torch thread.
-  full = 441 runs (3 datasets x 4 alphas x 3 methods x (cenfl + 3 policies) x seeds 11, 22, 33, + 9 traditional). preliminary = alphas 0.1, 0.5, 1 and 10 on fashion with every method and
+  full = 549 runs (3 datasets x 4 alphas x 3 methods x (cenfl + 4 policies) x seeds 11, 22, 33, + 9 traditional). preliminary = alphas 0.1, 0.5, 1 and 10 on fashion with every method and
   policy, plus alpha 0.5 and 0.1 fedavg and fedadam on the other two, 3 seeds, + traditional. `config_key(config)` is a stable readable id.
 - `analyze.py [--raw results/raw] [--out results]`: `runs.csv`, `summary.csv` (mean, sample std ddof=1, n), `summary.md` (Spanish tables) and PNG figures: quality vs alpha per dataset,
   curves, payload split (model vs handoff), time per policy, Jain index, partition heatmaps. A cell with n < 3 is labelled as such. Missing runs never fail it, and are listed.
@@ -116,22 +123,22 @@ runs it queues, partition preview heatmap, fault schedule. Resultados: filterabl
 Works offline, at 1280 px and at 390 px, light and dark, contrast >= 4.5:1, keyboard reachable; colour never the only signal; untrusted strings via textContent only.
 
 ## Events (JSON objects; the engine adds `seq` from 1 and `t` unix seconds)
-`run_started` {config, clients:[{id,n_samples,class_counts}], model_bytes, state_bytes} - `aggregator_selected` {round, attempt, aggregator, previous, scores, reason, eligible} -
+`run_started` {config, clients:[{id,n_samples,class_counts}], model_bytes, state_bytes} - `aggregator_selected` {round, attempt, aggregator, previous, scores, reason, eligible, terms, higher_is_better} -
 `handoff` {round, source, target, bytes, seconds} - `client_update` {round, attempt, client, loss, n_samples, down_bytes, up_bytes, train_seconds} -
 `round_committed` {round, version, aggregator, participants, val:{loss,accuracy,macro_f1}, bytes:{down,up,state,wasted}, seconds:{total,comm,train,agg,handoff}, cumulative:{bytes,seconds}} -
 `client_down` / `client_up` {round, client} - `client_lost` {round, client} - `failover` {round, attempt, failed, phase} - `state_lost` - `round_skipped` {round, reason} - `run_finished` {status, summary} - `run_error` {message}.
 CenFL uses aggregator `server`; traditional uses `server`, no transfers.
 
 ## Summary
-{status, config, test:{loss,accuracy,macro_f1}, val_best_accuracy, rounds_committed, rounds_skipped, total_bytes, bytes:{down,up,state,wasted}, bytes_per_round, seconds_total, seconds_comm, handoffs, failovers, counts:{id:int},
-jain, model_bytes, state_bytes, partition: partition_stats or null, wall_seconds, time_kind: "modelled"|"measured"}. Test data is used once, after the last round. Jain covers the K clients; null for cenfl and traditional.
+{status, config, test:{loss,accuracy,macro_f1}, val_best_accuracy, rounds_committed, rounds_skipped, total_bytes, bytes:{down,up,state,wasted}, bytes_per_round, seconds_total, seconds_comm, handoffs, updates_ok, updates_per_mib, failovers, counts:{id:int},
+jain, model_bytes, state_bytes, partition: partition_stats or null, wall_seconds, time_kind: "modelled"|"measured"}. Test data is used once, after the last round. Jain covers the K clients; null for cenfl and traditional. updates_per_mib (AV/MiB) = updates_ok * 2^20 / total_bytes, where updates_ok sums the participants of committed rounds; null when no bytes moved.
 
 ## Negative cases (must hold)
 Killing the aggregator in phase `aggregate` never loses the run: the round is committed once, by another client, and versions stay consecutive. A policy never returns an ineligible client. An update counted twice, a silent
 optimizer reset, test data used before the end, and a 200 for a cross-origin POST are failures.
 
 ## Limits
-Minimum code that meets this. No new dependency. Do not edit `common/`, `server/`, `client/`, `tools/` or `data/prepare.py`: they are the earlier CenFL system and stay working.
+Minimum code that meets this. No new dependency beyond `psutil` (optional at run time: without it a TCP node reports no CPU or RAM and the adaptive policy skips it). Do not edit `common/`, `server/`, `client/`, `tools/` or `data/prepare.py`: they are the earlier CenFL system and stay working.
 
 ## semifl/hub
 

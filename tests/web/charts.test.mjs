@@ -99,7 +99,7 @@ test("each point has a title tooltip and keyboard focus; the line end carries th
 });
 
 test("policy groups keep a fixed order with HR last", () => {
-  assert.deepEqual(POLICY_GROUP_ORDER, ["cenfl", "round_robin", "lottery", "hysteresis"]);
+  assert.deepEqual(POLICY_GROUP_ORDER, ["cenfl", "round_robin", "lottery", "adaptive", "hysteresis"]);
   assert.deepEqual(policyGroupOrder(["hysteresis", "cenfl", "lottery"]), ["cenfl", "lottery", "hysteresis"]);
 });
 

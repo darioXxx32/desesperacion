@@ -10,7 +10,7 @@ import math
 
 import numpy as np
 
-from semifl.types import SERVER_ID, Telemetry
+from semifl.types import SERVER_ID, Resources, Telemetry
 
 BASE_MBPS = (20.0, 10.0, 5.0, 2.0)
 SPEEDS = (1.5, 1.0, 0.7, 0.5)
@@ -23,6 +23,8 @@ TRAIN_S_PER_SAMPLE_EPOCH = 4e-4
 AGG_S_PER_BYTE_UPDATE = 2e-9
 AGG_OVERHEAD_S = 0.005
 TELEMETRY_NOISE = 0.10
+PROBE_BYTES = 16 * 1024   # the RTT probe of the resource report
+RAM_RANGE = (35.0, 75.0)  # % in use, drawn once per client and seed
 
 
 def _stable_seed(*parts) -> int:
@@ -83,6 +85,19 @@ class SimNetwork:
 
     def agg_seconds(self, client_id: str, nbytes: int, n_updates: int, round: int) -> float:
         return nbytes * n_updates * AGG_S_PER_BYTE_UPDATE / self._speed[client_id] + AGG_OVERHEAD_S
+
+    def resources(self, client_id: str, round: int) -> Resources:
+        """Modelled host load for the adaptive score, deterministic per (client, round).
+
+        CPU in use grows as compute speed falls (speed 1.5 -> 25 %, 0.5 -> 75 %), RAM is a
+        per-client level; both move by a few points each round. RTT is the base latency plus
+        sending a 16 KiB probe over the client's link of that round."""
+        rng = np.random.default_rng([_stable_seed("res", self.seed, client_id), int(round)])
+        level = np.random.default_rng(_stable_seed("ram", self.seed, client_id)).uniform(*RAM_RANGE)
+        cpu = 100.0 * (1.0 - self._speed[client_id] / 2.0) + 5.0 * float(rng.standard_normal())
+        ram = level + 3.0 * float(rng.standard_normal())
+        latency_ms = 1000.0 * (LATENCY_S + PROBE_BYTES * 8 / (self.bandwidth_mbps(client_id, round) * 1e6))
+        return Resources(cpu=min(99.0, max(1.0, cpu)), ram=min(99.0, max(1.0, ram)), latency_ms=latency_ms)
 
     def telemetry(self, client_id: str, round: int) -> Telemetry:
         """Own link of `round` with 10% log-normal noise, deterministic per (client, round)."""

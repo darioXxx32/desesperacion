@@ -1,0 +1,121 @@
+{
+  "status": "completed",
+  "config": {
+    "dataset": "fashion",
+    "paradigm": "semifl",
+    "method": "fedadam",
+    "policy": "adaptive",
+    "alpha": 0.5,
+    "seed": 22,
+    "clients": 4,
+    "rounds": 20,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.05,
+    "momentum": 0.0,
+    "server_lr": 1.0,
+    "server_momentum": 0.9,
+    "adam_lr": 0.01,
+    "adam_tau": 0.001,
+    "max_train": 12000,
+    "hr_margin": 0.25,
+    "hr_max_turns": 3,
+    "hr_cooldown": 2,
+    "runtime": "sim",
+    "faults": []
+  },
+  "test": {
+    "loss": 0.37868135375976564,
+    "accuracy": 0.8697,
+    "macro_f1": 0.8685522882106408
+  },
+  "val_best_accuracy": 0.866,
+  "rounds_committed": 20,
+  "rounds_skipped": 0,
+  "total_bytes": 10818720,
+  "bytes": {
+    "down": 4917600,
+    "up": 4917600,
+    "state": 983520,
+    "wasted": 0
+  },
+  "bytes_per_round": 540936.0,
+  "seconds_total": 77.52491590571901,
+  "seconds_comm": 14.35923682000474,
+  "handoffs": 4,
+  "updates_ok": 80,
+  "updates_per_mib": 7.753789727435408,
+  "failovers": 0,
+  "counts": {
+    "c1": 17,
+    "c2": 1,
+    "c3": 0,
+    "c4": 2
+  },
+  "jain": 0.3401360544217687,
+  "model_bytes": 81960,
+  "state_bytes": 245880,
+  "partition": {
+    "counts": [
+      [
+        227,
+        136,
+        476,
+        456,
+        318,
+        57,
+        972,
+        1082,
+        340,
+        332
+      ],
+      [
+        616,
+        66,
+        130,
+        271,
+        572,
+        389,
+        122,
+        17,
+        245,
+        21
+      ],
+      [
+        283,
+        649,
+        454,
+        467,
+        43,
+        498,
+        79,
+        88,
+        534,
+        846
+      ],
+      [
+        74,
+        349,
+        140,
+        6,
+        267,
+        256,
+        27,
+        13,
+        81,
+        1
+      ]
+    ],
+    "sizes": [
+      4396,
+      2449,
+      3941,
+      1214
+    ],
+    "mean_entropy": 0.850520780670082,
+    "missing": 0,
+    "size_cv": 0.4841064315179432
+  },
+  "wall_seconds": 277.56299999999464,
+  "time_kind": "modelled"
+}

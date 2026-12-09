@@ -61,8 +61,8 @@ Margin example: two nodes, previous c1 with t = 1, state 0, c1 at 10 Mbps and c2
 
 ## Experiments
 
-- `experiments/grid.py`: same profiles; the policy axis is round_robin, lottery, hysteresis. `--profile full` is the
-  exam grid: 441 runs = 3 datasets x 4 alphas x 3 seeds x (3 methods x (CenFL + 3 policies)) + 9 traditional runs.
+- `experiments/grid.py`: same profiles; the policy axis is round_robin, lottery, hysteresis, adaptive. `--profile full` is the
+  exam grid: 549 runs = 3 datasets x 4 alphas x 3 seeds x (3 methods x (CenFL + 4 policies)) + 9 traditional runs.
 - `experiments/hr_sweep.py` replaces the old trade-off script: `python -m experiments.hr_sweep [--out results]
   [--seeds N]`, on the setting the old script used, sweeps `hr_margin` in {0, 0.25, 1} x `hr_max_turns` in {1, 3, 10}
   against round-robin and lottery, on tuning seeds that differ from 11, 22, 33. Writes `hr_sweep.csv` and

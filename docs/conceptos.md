@@ -21,7 +21,7 @@ agrega las actualizaciones de todos, incluida la suya. Con `K` clientes y `h` tr
 mueven `2 * (K - 1) * R * B + h * S` bytes, donde `S` es el tamaño del estado. Se llama semidescentralizado y no
 descentralizado puro porque en cada ronda alguien ocupa el centro; lo que no hay es un centro fijo.
 
-La comparación es justa: con el mismo dataset, alpha, semilla y método, CenFL y las tres políticas de semifl producen
+La comparación es justa: con el mismo dataset, alpha, semilla y método, CenFL y las cuatro políticas de semifl producen
 los mismos pesos cuando no hay fallos. La política decide quién agrega, no qué regla se aplica. Por eso, sin fallos,
 la precisión y el F1 deben coincidir; las diferencias aparecen en bytes, tiempo, traspasos y reparto del rol.
 
@@ -147,7 +147,7 @@ otra. Esa es la parte que complica el entrenamiento federado: los modelos locale
 global tiene que reconciliarlos. El proyecto usa `alpha` 10, 1, 0.5 y 0.1; los valores altos son el caso fácil y los
 bajos el difícil.
 
-## 7. Las tres políticas
+## 7. Las cuatro políticas
 
 La política solo decide quién agrega en cada ronda. No cambia la regla de agregación ni los datos de los clientes.
 
@@ -162,6 +162,24 @@ la fiabilidad de cada nodo.
 Sortea uniformemente entre los elegibles, con un generador propio sembrado con la semilla de la corrida. Es
 reproducible, pero tiene varianza: un nodo puede repetir varias veces y otro puede tardar en salir. Tampoco mira el
 coste ni los fallos.
+
+### Score adaptativo
+
+Es el método de puntuación del equipo, tomado del primer prototipo. Cada nodo elegible informa cuánta CPU y RAM tiene
+en uso (`u_i`, `r_i`, en %) y se mide la latencia `l_i` de esa consulta en milisegundos. El puntaje es
+
+```text
+s_i = 0.30 (1 - u_i/100) + 0.20 (1 - r_i/100) + 0.25 / (1 + l_i/100) + 0.15 fiabilidad_i + 0.10 / (1 + veces_i)
+```
+
+- `fiabilidad_i` es la fracción de sus turnos como agregador que terminaron en commit; vale 1 antes del primer turno.
+- `veces_i` cuenta cuántas veces fue elegido; el último término empuja el rol hacia quien menos lo ha tenido.
+- Gana el puntaje más alto; un nodo sin medición de CPU o RAM no compite. Si nadie tiene medición, sale el menos usado.
+
+En TCP real los valores salen de `psutil` en cada máquina. En simulación son modelados: la CPU en uso crece cuando la
+velocidad del cliente baja (25 % el más rápido, 75 % el más lento), la RAM es un nivel propio de cada cliente y la
+latencia es enviar 16 KiB por su enlace. A diferencia de HR, el puntaje no cobra el traspaso ni mira el tamaño del
+modelo: premia la máquina más libre y cercana. En el panel, la barra de cada nodo se divide en los cinco términos.
 
 ### HR: histéresis con relevo
 

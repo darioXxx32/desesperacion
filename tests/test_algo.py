@@ -319,7 +319,7 @@ class HysteresisTests(unittest.TestCase):
                 hr().select(ctx(["c1"], telemetry={"c1": telemetry}))
 
     def test_config_defaults_ranges_and_policy_list(self):
-        self.assertEqual(POLICIES, ("round_robin", "lottery", "hysteresis"))
+        self.assertEqual(POLICIES, ("round_robin", "lottery", "hysteresis", "adaptive"))
         cfg = RunConfig()
         self.assertEqual((cfg.policy, cfg.hr_margin, cfg.hr_max_turns, cfg.hr_cooldown),
                          ("hysteresis", 0.25, 3, 2))

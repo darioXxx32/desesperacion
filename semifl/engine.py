@@ -94,6 +94,7 @@ class Engine:
         self._rounds_skipped = 0
         self._handoffs = 0
         self._failovers = 0
+        self._updates_ok = 0
         self._val_best: float | None = None
 
     # ----- public API -------------------------------------------------------------------------
@@ -229,6 +230,8 @@ class Engine:
             "seconds_total": self._cum_seconds,
             "seconds_comm": self._cum_comm,
             "handoffs": self._handoffs,
+            "updates_ok": self._updates_ok,
+            "updates_per_mib": self._updates_ok * 2**20 / total if total else None,
             "failovers": self._failovers,
             "counts": counts,
             "jain": None if self.cenfl else jain_index(counts.values()),
@@ -328,7 +331,8 @@ class Engine:
             agg = decision.aggregator
             self._begin_attempt()
             self._send("aggregator_selected", round=r, attempt=attempt, aggregator=agg, previous=self._holder,
-                       scores=_plain(decision.scores), reason=decision.reason, eligible=list(cands))
+                       scores=_plain(decision.scores), reason=decision.reason, eligible=list(cands),
+                       terms={c: _plain(t) for c, t in decision.terms.items()}, higher_is_better=decision.higher_is_better)
             try:
                 if not self._ensure_state(r, agg):
                     return self._skip(r, "no_state")
@@ -353,11 +357,24 @@ class Engine:
                 out[cid] = t
         return out
 
+    def _resources(self, cands: list[str], r: int) -> dict:
+        out = {}
+        for cid in cands:
+            if self.timing is not None:
+                out[cid] = self.timing.resources(cid, r - 1)
+                continue
+            try:
+                out[cid] = self.nodes[cid].resources()
+            except (NodeUnavailable, AttributeError):
+                continue
+        return out
+
     def _select(self, r: int, cands: list[str], tel: dict):
         ctx = SelectionContext(
             round=r, eligible=list(cands), previous=self._holder, n_clients=len(self.clients),
             model_bytes=self.model_bytes, state_bytes=self.state_bytes,
             telemetry={c: tel[c] for c in cands if c in tel}, counts=dict(self._counts),
+            resources=self._resources(cands, r) if self.policy.name == "adaptive" else {},
         )
         decision = self.policy.select(ctx)
         if decision.aggregator not in cands:
@@ -508,6 +525,7 @@ class Engine:
         self._cum_seconds += total
         self._cum_comm += comm
         self._rounds_committed += 1
+        self._updates_ok += len(participants)
         if "accuracy" in val:
             self._val_best = val["accuracy"] if self._val_best is None else max(self._val_best, val["accuracy"])
         self._send("round_committed", round=r, version=self._version, aggregator=agg,

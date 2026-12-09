@@ -1,0 +1,121 @@
+{
+  "status": "completed",
+  "config": {
+    "dataset": "cifar10",
+    "paradigm": "semifl",
+    "method": "fedavg",
+    "policy": "adaptive",
+    "alpha": 10.0,
+    "seed": 11,
+    "clients": 4,
+    "rounds": 20,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.05,
+    "momentum": 0.0,
+    "server_lr": 1.0,
+    "server_momentum": 0.9,
+    "adam_lr": 0.01,
+    "adam_tau": 0.001,
+    "max_train": 12000,
+    "hr_margin": 0.25,
+    "hr_max_turns": 3,
+    "hr_cooldown": 2,
+    "runtime": "sim",
+    "faults": []
+  },
+  "test": {
+    "loss": 1.2079741088867189,
+    "accuracy": 0.5753,
+    "macro_f1": 0.5698390329849721
+  },
+  "val_best_accuracy": 0.5575,
+  "rounds_committed": 20,
+  "rounds_skipped": 0,
+  "total_bytes": 43651600,
+  "bytes": {
+    "down": 21468000,
+    "up": 21468000,
+    "state": 715600,
+    "wasted": 0
+  },
+  "bytes_per_round": 2182580.0,
+  "seconds_total": 95.50575496398116,
+  "seconds_comm": 49.75063549731451,
+  "handoffs": 2,
+  "updates_ok": 80,
+  "updates_per_mib": 1.9217183333486059,
+  "failovers": 0,
+  "counts": {
+    "c1": 0,
+    "c2": 0,
+    "c3": 19,
+    "c4": 1
+  },
+  "jain": 0.27624309392265195,
+  "model_bytes": 357800,
+  "state_bytes": 357800,
+  "partition": {
+    "counts": [
+      [
+        280,
+        154,
+        255,
+        399,
+        254,
+        318,
+        353,
+        184,
+        321,
+        333
+      ],
+      [
+        256,
+        374,
+        181,
+        382,
+        331,
+        341,
+        254,
+        457,
+        268,
+        166
+      ],
+      [
+        357,
+        383,
+        276,
+        289,
+        349,
+        331,
+        249,
+        217,
+        307,
+        449
+      ],
+      [
+        307,
+        289,
+        488,
+        130,
+        266,
+        210,
+        344,
+        342,
+        304,
+        252
+      ]
+    ],
+    "sizes": [
+      2851,
+      3010,
+      3207,
+      2932
+    ],
+    "mean_entropy": 0.9843707526260459,
+    "missing": 0,
+    "size_cv": 0.05083524586566118
+  },
+  "wall_seconds": 536.625,
+  "time_kind": "modelled"
+}

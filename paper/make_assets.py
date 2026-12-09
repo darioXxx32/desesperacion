@@ -38,7 +38,7 @@ METHOD_LABEL = dict(METHODS)
 # Variant rows of the accuracy and cost tables: (label, paradigm, policy).
 # CenFL has no selection policy.
 VARIANTS = (("CenFL", "cenfl", ""), ("RR", "semifl", "round_robin"),
-            ("Lottery", "semifl", "lottery"), ("HR", "semifl", "hysteresis"))
+            ("Lottery", "semifl", "lottery"), ("Score", "semifl", "adaptive"), ("HR", "semifl", "hysteresis"))
 ALPHAS = (10.0, 1.0, 0.5, 0.1)
 COST_ALPHA = 0.5
 PAIRED_ALPHAS = (0.1, 0.5)
@@ -47,7 +47,7 @@ CONTRASTS = (("hysteresis-round_robin", "HR $-$ RR"),
              ("hysteresis-lottery", "HR $-$ Lottery"))
 # Grids of experiments/faults.py and experiments/hr_sweep.py.
 FAULT_METHODS = ("fedavg", "fedadam")
-FAULT_POLICIES = (("round_robin", "RR"), ("lottery", "Lottery"), ("hysteresis", "HR"))
+FAULT_POLICIES = (("round_robin", "RR"), ("lottery", "Lottery"), ("adaptive", "Score"), ("hysteresis", "HR"))
 SWEEP_MARGINS = (0.0, 0.25, 1.0)
 SWEEP_TURNS = (1, 3, 10)
 SWEEP_BASELINES = (("round_robin", "RR"), ("lottery", "Lottery"))
@@ -257,6 +257,9 @@ def cost_tex(index: dict) -> str:
                 mean, std = stat(index, dataset, paradigm, policy, method, COST_ALPHA,
                                  "handoffs")
                 cells.append(pm(mean, std, 1))
+                mean, std = stat(index, dataset, paradigm, policy, method, COST_ALPHA,
+                                 "updates_per_mib")
+                cells.append(pm(mean, std, 2))
                 if paradigm == "cenfl":
                     cells.append(MISSING)
                 else:
@@ -268,12 +271,13 @@ def cost_tex(index: dict) -> str:
         caption = (rf"Communication cost on {tex_escape(name)} at $\alpha=0.5$ only (mean "
                    r"$\pm$ sample standard deviation over seeds). Traffic is the total bytes "
                    r"divided by $2^{20}$ (MiB); time is the modelled total run time; handoffs "
-                   r"count the transfers of the aggregator role; the Jain index measures how "
+                   r"count the transfers of the aggregator role; VU/MiB is the number of accepted client "
+                   r"updates per MiB of traffic; the Jain index measures how "
                    r"evenly that role is shared (1 = equal shares). CenFL has a fixed central "
                    r"server, so its Jain index is not defined and is shown as --.")
         tables.append(render_table(
-            caption, f"tab:cost-{dataset}", "llcccc",
-            ["Method", "Variant", "Traffic (MiB)", "Modelled time (s)", "Handoffs",
+            caption, f"tab:cost-{dataset}", "llccccc",
+            ["Method", "Variant", "Traffic (MiB)", "Time (s)", "Handoffs", "VU/MiB",
              "Jain index"], blocks))
     return "\n".join(tables)
 

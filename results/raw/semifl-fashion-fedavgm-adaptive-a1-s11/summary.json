@@ -1,0 +1,121 @@
+{
+  "status": "completed",
+  "config": {
+    "dataset": "fashion",
+    "paradigm": "semifl",
+    "method": "fedavgm",
+    "policy": "adaptive",
+    "alpha": 1.0,
+    "seed": 11,
+    "clients": 4,
+    "rounds": 20,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.05,
+    "momentum": 0.0,
+    "server_lr": 1.0,
+    "server_momentum": 0.9,
+    "adam_lr": 0.01,
+    "adam_tau": 0.001,
+    "max_train": 12000,
+    "hr_margin": 0.25,
+    "hr_max_turns": 3,
+    "hr_cooldown": 2,
+    "runtime": "sim",
+    "faults": []
+  },
+  "test": {
+    "loss": 0.4820073341369629,
+    "accuracy": 0.8678,
+    "macro_f1": 0.8694024030438634
+  },
+  "val_best_accuracy": 0.881,
+  "rounds_committed": 20,
+  "rounds_skipped": 0,
+  "total_bytes": 10163040,
+  "bytes": {
+    "down": 4917600,
+    "up": 4917600,
+    "state": 327840,
+    "wasted": 0
+  },
+  "bytes_per_round": 508152.0,
+  "seconds_total": 46.12715998412548,
+  "seconds_comm": 12.155341881268333,
+  "handoffs": 2,
+  "updates_ok": 80,
+  "updates_per_mib": 8.254034225979629,
+  "failovers": 0,
+  "counts": {
+    "c1": 0,
+    "c2": 0,
+    "c3": 19,
+    "c4": 1
+  },
+  "jain": 0.27624309392265195,
+  "model_bytes": 81960,
+  "state_bytes": 163920,
+  "partition": {
+    "counts": [
+      [
+        21,
+        281,
+        224,
+        271,
+        247,
+        368,
+        195,
+        192,
+        44,
+        90
+      ],
+      [
+        3,
+        332,
+        606,
+        99,
+        132,
+        116,
+        157,
+        588,
+        848,
+        82
+      ],
+      [
+        225,
+        445,
+        361,
+        502,
+        452,
+        339,
+        405,
+        223,
+        129,
+        828
+      ],
+      [
+        951,
+        142,
+        9,
+        328,
+        369,
+        377,
+        443,
+        197,
+        179,
+        200
+      ]
+    ],
+    "sizes": [
+      1933,
+      2963,
+      3909,
+      3195
+    ],
+    "mean_entropy": 0.8947129174337253,
+    "missing": 0,
+    "size_cv": 0.2724487039725025
+  },
+  "wall_seconds": 235.2039999999979,
+  "time_kind": "modelled"
+}

@@ -25,25 +25,25 @@ class GridConfigTests(unittest.TestCase):
         cls.full = grid.profile_configs("full")
 
     def test_full_counts(self):
-        self.assertEqual(len(self.full), 441)
+        self.assertEqual(len(self.full), 549)
         counts = {}
         for config in self.full:
             counts[config.paradigm] = counts.get(config.paradigm, 0) + 1
-        self.assertEqual(counts, {"cenfl": 108, "semifl": 324, "traditional": 9})
+        self.assertEqual(counts, {"cenfl": 108, "semifl": 432, "traditional": 9})
         # 3 datasets x 4 alphas x 3 methods x 3 seeds for cenfl.
         cenfl = [config for config in self.full if config.paradigm == "cenfl"]
         self.assertEqual(len({(c.dataset, c.alpha, c.method, c.seed) for c in cenfl}), 108)
         semifl = [config for config in self.full if config.paradigm == "semifl"]
         self.assertEqual(
-            len({(c.dataset, c.alpha, c.method, c.policy, c.seed) for c in semifl}), 324)
+            len({(c.dataset, c.alpha, c.method, c.policy, c.seed) for c in semifl}), 432)
         self.assertEqual({c.policy for c in semifl},
-                         {"round_robin", "lottery", "hysteresis"})
+                         {"round_robin", "lottery", "hysteresis", "adaptive"})
         self.assertEqual({c.dataset for c in self.full}, {"fashion", "cifar10", "har"})
-        self.assertEqual(sum(grid.block_counts(self.full).values()), 441)
+        self.assertEqual(sum(grid.block_counts(self.full).values()), 549)
 
     def test_full_keys_unique_and_readable(self):
         keys = [grid.config_key(config) for config in self.full]
-        self.assertEqual(len(set(keys)), 441)
+        self.assertEqual(len(set(keys)), 549)
         self.assertIn("semifl-fashion-fedavg-hysteresis-a0.1-s11", keys)
         self.assertIn("cenfl-fashion-fedavg-a0.1-s11", keys)
         self.assertIn("traditional-har-s33", keys)
@@ -53,15 +53,15 @@ class GridConfigTests(unittest.TestCase):
 
     def test_smoke_is_eight_synthetic_runs(self):
         smoke = grid.profile_configs("smoke")
-        self.assertEqual(len(smoke), 8)
+        self.assertEqual(len(smoke), 10)
         self.assertEqual({config.dataset for config in smoke}, {"synthetic"})
         self.assertEqual({config.rounds for config in smoke}, {3})
-        self.assertEqual(len({grid.config_key(config) for config in smoke}), 8)
+        self.assertEqual(len({grid.config_key(config) for config in smoke}), 10)
 
     def test_preliminary_count_and_unique(self):
         preliminary = grid.profile_configs("preliminary")
-        self.assertEqual(len(preliminary), 249)
-        self.assertEqual(len({grid.config_key(config) for config in preliminary}), 249)
+        self.assertEqual(len(preliminary), 309)
+        self.assertEqual(len({grid.config_key(config) for config in preliminary}), 309)
 
     def test_rounds_and_max_train_override(self):
         configs = grid.profile_configs("smoke", rounds=2, max_train=500)
@@ -77,7 +77,7 @@ class GridConfigTests(unittest.TestCase):
             code = grid.main(["--profile", "full", "--list"])
         output = buffer.getvalue()
         self.assertEqual(code, 0)
-        self.assertIn("441", output)
+        self.assertIn("549", output)
         self.assertIn("cenfl", output)
         self.assertIn("semifl", output)
         self.assertIn("traditional", output)
@@ -519,7 +519,7 @@ class FaultsTests(unittest.TestCase):
                 code = faults.main(["--out", str(out), "--seeds", "5,6"])
             self.assertEqual(code, 0)
             rows = self.read_rows(out / "faults.csv")
-            self.assertEqual(len(rows), 12)
+            self.assertEqual(len(rows), 16)
             self.assertEqual({row["method"] for row in rows}, {"fedavg", "fedadam"})
             self.assertEqual({row["policy"] for row in rows}, set(faults.POLICIES))
             self.assertEqual({row["seed"] for row in rows}, {"5", "6"})

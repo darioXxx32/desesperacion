@@ -12,7 +12,7 @@ export const METRICS = [
 ];
 
 // Traditional, then CenFL, then the SemiFL policies: the last level of the default order.
-export const VARIANT_ORDER = ["traditional", "cenfl", "round_robin", "lottery", "hysteresis"];
+export const VARIANT_ORDER = ["traditional", "cenfl", "round_robin", "lottery", "adaptive", "hysteresis"];
 
 const text = (v) => (v === null || v === undefined ? "" : String(v).trim());
 

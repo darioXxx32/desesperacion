@@ -182,6 +182,12 @@ dl.kpi-row { display: flex; flex-wrap: wrap; gap: 16px 48px; margin: 16px 0; }
 .node-bar svg { display: block; width: 100%; height: 8px; }
 .node-bar .bar { fill: var(--c); }
 .node-bar .dim { fill: var(--c); fill-opacity: 0.45; }
+/* Adaptive score terms (Okabe-Ito): CPU, RAM, network, reliability, fairness. */
+.t0 { fill: #0072B2; background: #0072B2; } .t1 { fill: #56B4E9; background: #56B4E9; }
+.t2 { fill: #009E73; background: #009E73; } .t3 { fill: #E69F00; background: #E69F00; }
+.t4 { fill: #CC79A7; background: #CC79A7; }
+.term-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted, inherit); margin: 0 0 6px; }
+.term-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; list-style: none; padding: 0; margin: 8px 0; font-size: 13px; color: var(--ink-2); }
 .legend-item { display: inline-flex; align-items: center; gap: 8px; }
 .legend-icon { width: 40px; height: 16px; flex: none; overflow: visible; }

@@ -22,6 +22,8 @@ def make_policy(config: RunConfig) -> Policy:
         return RoundRobin()
     if config.policy == "lottery":
         return Lottery(config.seed)
+    if config.policy == "adaptive":
+        return Adaptive()
     if config.policy == "hysteresis":
         return Hysteresis(config.hr_margin, config.hr_max_turns, config.hr_cooldown)
     raise ValueError(f"unknown policy: {config.policy!r}")
@@ -170,3 +172,76 @@ class Hysteresis:
         if not alive and client_id == self._counted:
             self._cooldowns[client_id] = self.cooldown
             self._turns = 0
+
+
+# Weights of the team's adaptive score (AggregatorSelector): they sum to one.
+SCORE_WEIGHTS = {"cpu_free": 0.30, "ram_free": 0.20, "network": 0.25, "reliability": 0.15, "fairness": 0.10}
+
+
+class Adaptive:
+    """Adaptive score: the eligible client with the most free resources, best link and record wins.
+
+    score = 0.30 (1 - cpu/100) + 0.20 (1 - ram/100) + 0.25 / (1 + latency_ms/100)
+            + 0.15 reliability + 0.10 / (1 + times selected)
+
+    reliability is the share of this client's turns as aggregator that ended in a commit (1 before
+    its first turn). A client without CPU, RAM and latency measurements cannot be scored and is
+    skipped; if nobody can be scored yet, the least selected client is chosen.
+    """
+    name = "adaptive"
+
+    def __init__(self, weights: dict[str, float] | None = None) -> None:
+        self.weights = dict(SCORE_WEIGHTS if weights is None else weights)
+        if set(self.weights) != set(SCORE_WEIGHTS) or any(w < 0 for w in self.weights.values()) \
+                or abs(sum(self.weights.values()) - 1.0) > 1e-9:
+            raise ValueError("score weights must be nonnegative and sum to one")
+        self._picks: dict[str, int] = {}
+        self._tries: dict[str, int] = {}
+        self._oks: dict[str, int] = {}
+
+    def reliability(self, cid: str) -> float:
+        tries = self._tries.get(cid, 0)
+        return self._oks.get(cid, 0) / tries if tries else 1.0
+
+    def score_terms(self, cid: str, res) -> dict[str, float]:
+        if res is None or res.cpu is None or res.ram is None:
+            raise ValueError("no resource measurement")
+        cpu, ram, lat = float(res.cpu), float(res.ram), float(res.latency_ms)
+        if not (0 <= cpu <= 100 and 0 <= ram <= 100 and lat >= 0):
+            raise ValueError("resource measurement out of range")
+        factors = {"cpu_free": 1 - cpu / 100, "ram_free": 1 - ram / 100, "network": 1 / (1 + lat / 100),
+                    "reliability": self.reliability(cid), "fairness": 1 / (1 + self._picks.get(cid, 0))}
+        return {name: self.weights[name] * factors[name] for name in SCORE_WEIGHTS}
+
+    def select(self, ctx: SelectionContext) -> Decision:
+        eligible = _eligible(ctx)
+        terms: dict[str, dict[str, float]] = {}
+        for cid in eligible:
+            try:
+                terms[cid] = self.score_terms(cid, ctx.resources.get(cid))
+            except (ValueError, TypeError):
+                continue
+        if terms:
+            totals = {cid: sum(t.values()) for cid, t in terms.items()}
+            chosen = max(sorted(totals), key=lambda cid: totals[cid])
+            parts = terms[chosen]
+            reason = (f"Mayor puntaje: {chosen} con {_number(totals[chosen])} "
+                      f"(CPU {_number(parts['cpu_free'])}, RAM {_number(parts['ram_free'])}, "
+                      f"red {_number(parts['network'])}, fiabilidad {_number(parts['reliability'])}, "
+                      f"equidad {_number(parts['fairness'])}).")
+        else:
+            totals = {}
+            chosen = min(eligible, key=lambda cid: (self._picks.get(cid, 0), int(cid[1:])))
+            reason = f"Sin mediciones de recursos todavía: elige al menos usado, {chosen}."
+        self._picks[chosen] = self._picks.get(chosen, 0) + 1
+        return Decision(aggregator=chosen, scores={c: round(v, 6) for c, v in totals.items()}, reason=reason,
+                        terms={c: {k: round(v, 6) for k, v in t.items()} for c, t in terms.items()},
+                        higher_is_better=True)
+
+    def observe(self, aggregator: str, ok: bool) -> None:
+        self._tries[aggregator] = self._tries.get(aggregator, 0) + 1
+        if ok:
+            self._oks[aggregator] = self._oks.get(aggregator, 0) + 1
+
+    def observe_alive(self, client_id: str, alive: bool) -> None:
+        """Reliability counts turns as aggregator only."""

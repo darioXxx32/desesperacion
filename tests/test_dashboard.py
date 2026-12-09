@@ -301,7 +301,7 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(headers["Content-Security-Policy"], "default-src 'self'; style-src 'self' 'unsafe-inline'")
         self.assertTrue({"datasets", "paradigms", "methods", "policies", "alphas", "runtimes", "defaults"} <= body.keys())
         self.assertTrue(body["available"]["synthetic"])
-        self.assertEqual(body["policies"], ["round_robin", "lottery", "hysteresis"])
+        self.assertEqual(body["policies"], ["round_robin", "lottery", "hysteresis", "adaptive"])
         defaults = body["defaults"]
         self.assertEqual((defaults["policy"], defaults["hr_margin"], defaults["hr_max_turns"], defaults["hr_cooldown"]),
                          ("hysteresis", 0.25, 3, 2))

@@ -2,13 +2,16 @@
 
 Este repositorio entrena y compara tres paradigmas de aprendizaje automático sobre los mismos datos: el entrenamiento
 tradicional con los datos reunidos en una sola máquina, CenFL con un servidor fijo y el federado semidescentralizado,
-donde el papel de agregador rota entre los clientes. La comparación cubre tres métodos de agregación, tres políticas
+donde el papel de agregador rota entre los clientes. La comparación cubre tres métodos de agregación, cuatro políticas
 para elegir al agregador, tres datasets, cuatro valores de alpha y tres semillas. Todo se puede lanzar desde una consola
 o desde un panel local que muestra las rondas en vivo.
 
 La idea que ordena el proyecto es simple: sin fallos, la política no cambia la calidad del modelo. Cambia quién agrega,
 cuántos bytes se mueven, cuánto se tarda y cómo se reparte el papel. Por eso los resultados se leen en dos planos:
-calidad (precisión y F1 macro) y coste (bytes, segundos, traspasos y reparto del rol).
+calidad (precisión y F1 macro) y coste (bytes, segundos, traspasos, aportes válidos por MiB y reparto del rol).
+
+Antes de cambiar algo, lean [`AGENTS.md`](AGENTS.md): dice dónde va cada cosa, cómo se integran los aportes y qué
+comprobar antes de subir. Vale para las personas y para sus agentes de código.
 
 ## Qué compara
 
@@ -16,7 +19,7 @@ calidad (precisión y F1 macro) y coste (bytes, segundos, traspasos y reparto de
 |---|---|
 | Paradigmas | Tradicional, CenFL (servidor fijo), semidescentralizado (el agregador es un cliente y el rol rota) |
 | Métodos de agregación | FedAvg, FedAvgM, FedAdam |
-| Políticas de selección | Round-Robin, Lotería, HR (histéresis con relevo) |
+| Políticas de selección | Round-Robin, Lotería, Score adaptativo, HR (histéresis con relevo) |
 | Datasets | Fashion-MNIST, CIFAR-10, UCI HAR |
 | Alpha de Dirichlet | 10, 1, 0.5, 0.1 |
 | Semillas | 11, 22, 33 |
@@ -25,9 +28,15 @@ Las corridas federadas usan 4 clientes y 20 rondas. Cada dataset conserva su mod
 MLP para HAR. La partición de los datos se genera con Dirichlet y la misma semilla para todas las variantes de una
 celda, de modo que las comparaciones sean justas.
 
-La cuadrícula completa tiene 441 corridas: 3 datasets x 4 alphas x 3 métodos x (CenFL + 3 políticas) x 3 semillas,
-más 9 corridas tradicionales. El perfil `preliminary` reduce el trabajo a 249 corridas y el perfil `smoke` a 8 corridas
+La cuadrícula completa tiene 549 corridas: 3 datasets x 4 alphas x 3 métodos x (CenFL + 4 políticas) x 3 semillas,
+más 9 corridas tradicionales. El perfil `preliminary` reduce el trabajo a 309 corridas y el perfil `smoke` a 10 corridas
 sintéticas para comprobar que todo arranca.
+
+El score adaptativo es el método de puntuación del equipo: elige al cliente con más CPU y RAM libres, mejor latencia,
+mejor historial como agregador y menos turnos previos, con pesos 0.30, 0.20, 0.25, 0.15 y 0.10. En TCP real cada nodo
+mide su CPU y RAM con `psutil` y la latencia es el tiempo de ida y vuelta de esa consulta; en simulación la carga es
+modelada a partir de la velocidad de cada cliente. Junto a él se reporta la métrica del equipo, aportes válidos por MiB
+(AV/MiB): actualizaciones aceptadas multiplicadas por 2^20 y divididas por los bytes totales de la corrida.
 
 ## Instalar en Windows
 
@@ -81,7 +90,7 @@ eventos y las vistas son los mismos.
 ## Una corrida por consola
 
 ```powershell
-python -m semifl.runner --set dataset=har --set method=fedadam --set policy=hysteresis --set alpha=0.1 --set run-id=har-fedadam-hr
+python -m semifl.runner --set dataset=har --set method=fedadam --set policy=hysteresis --set alpha=0.1 --run-id har-fedadam-hr
 ```
 
 La corrida escribe `runs/har-fedadam-hr/` con `config.json`, `events.jsonl`, `rounds.csv` y `summary.json`, y al
@@ -136,7 +145,8 @@ comprueban las piezas puras del panel y no necesitan un navegador. Para la segun
 | `semifl/types.py` | Interfaces compartidas: configuración, estados, eventos y métricas |
 | `semifl/data.py` | Carga de datasets, división train/validación/test y partición Dirichlet |
 | `semifl/aggregators.py` | FedAvg, FedAvgM y FedAdam |
-| `semifl/policies.py` | Round-Robin, Lotería y HR |
+| `semifl/policies.py` | Round-Robin, Lotería, score adaptativo y HR |
+| `semifl/resources.py` | CPU y RAM del equipo para el score adaptativo |
 | `semifl/models.py`, `semifl/training.py` | Modelos, inicialización, entrenamiento local y evaluación |
 | `semifl/network.py`, `semifl/node.py`, `semifl/engine.py` | Red simulada, nodos y motor de rondas con fallos |
 | `semifl/tcp.py` | Nodos reales por TCP cifrado y clúster local |
@@ -147,7 +157,7 @@ comprueban las piezas puras del panel y no necesitan un navegador. Para la segun
 | `tests/` | Pruebas de Python y de las piezas web |
 | `data/` | Archivos crudos y metadatos de las particiones |
 | `runs/` | Una carpeta por corrida, con eventos y resumen |
-| `results/` | Salida de `experiments.analyze` y de los experimentos específicos |
+| `results/` | Salida de `experiments.analyze` y de los experimentos específicos; `results/real/` guarda las pruebas en máquinas reales |
 | `paper/` | El artículo y sus fuentes |
 | `tools/` | Utilidades de apoyo, como la generación de claves |
 
@@ -185,7 +195,7 @@ Empiece por `results/summary.md`: cada fila es una celda (dataset, paradigma, po
 con media, desviación típica y número de semillas. Después mire `results/paired.csv` para las diferencias
 pareadas de HR contra las dos políticas base, y las figuras para la forma de las curvas y el reparto del rol.
 
-Hay una regla que evita muchas confusiones: sin fallos, CenFL y las tres políticas de semifl producen los mismos pesos
+Hay una regla que evita muchas confusiones: sin fallos, CenFL y las cuatro políticas de semifl producen los mismos pesos
 para la misma configuración. La calidad debe coincidir; las diferencias que importan entre políticas son bytes,
 tiempo, traspasos y Jain. `results/faults.md` es el sitio para mirar qué pasa cuando algo se cae, y
 `results/hr_sweep.png` para el compromiso entre reparto del rol y tiempo de comunicación.

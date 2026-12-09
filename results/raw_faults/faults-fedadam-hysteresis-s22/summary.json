@@ -56,6 +56,8 @@
   "seconds_total": 77.92106062170363,
   "seconds_comm": 14.75457754741792,
   "handoffs": 8,
+  "updates_ok": 76,
+  "updates_per_mib": 6.847360787467607,
   "failovers": 1,
   "counts": {
     "c1": 10,
@@ -127,6 +129,6 @@
     "missing": 0,
     "size_cv": 0.4841064315179432
   },
-  "wall_seconds": 39.93699999999808,
+  "wall_seconds": 35.953000000008615,
   "time_kind": "modelled"
 }

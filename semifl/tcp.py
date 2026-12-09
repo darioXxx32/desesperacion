@@ -29,7 +29,7 @@ from cryptography.fernet import Fernet
 
 from common.protocol import Connection, connect, from_socket, load_key, make_listener
 from semifl.types import (
-    SERVER_ID, CommitReport, GlobalState, NodeUnavailable, RunConfig, Telemetry,
+    SERVER_ID, CommitReport, GlobalState, NodeUnavailable, Resources, RunConfig, Telemetry,
     TrainReport, Update, Weights, state_bytes, weights_bytes,
 )
 
@@ -123,6 +123,7 @@ class NodeServer:
             "MODEL": self._model, "HANDOFF": self._handoff, "TRAIN": self._train,
             "COMMIT": self._commit, "TELEMETRY": self._telemetry,
             "GET_MODEL": self._get_model, "PUSH_UPDATE": self._push_update,
+            "RESOURCES": self._resources,
         }
 
     def serve(self, listener) -> None:
@@ -276,6 +277,11 @@ class NodeServer:
             return {"ok": True, "bandwidth_mbps": self.bandwidth_mbps,
                     "agg_seconds": self.commit_seconds}
 
+    def _resources(self, msg: dict) -> dict:
+        from semifl.resources import sample
+        cpu, ram = sample()
+        return {"ok": True, "cpu": cpu, "ram": ram}
+
     # -- node-to-node RPCs ----------------------------------------------------
     def _get_model(self, msg: dict) -> dict:
         with self._lock:
@@ -365,6 +371,15 @@ class RemoteNode:
             return None
         return Telemetry(bandwidth_mbps=float(reply["bandwidth_mbps"]),
                          agg_seconds=float(reply["agg_seconds"]))
+
+    def resources(self) -> Resources:
+        """Host load reported by the node; latency is this call's round trip in ms."""
+        start = time.perf_counter()
+        reply = self._call({"type": "RESOURCES"})
+        latency_ms = (time.perf_counter() - start) * 1000.0
+        cpu, ram = reply.get("cpu"), reply.get("ram")
+        return Resources(cpu=None if cpu is None else float(cpu), ram=None if ram is None else float(ram),
+                         latency_ms=latency_ms)
 
     def close(self) -> None:
         """Nothing to release: every call dials afresh."""

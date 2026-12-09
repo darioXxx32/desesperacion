@@ -15,7 +15,7 @@ Emit = Callable[[dict], None]    # receives one JSON-safe event (see contract)
 DATASETS = ("fashion", "cifar10", "har", "synthetic")
 PARADIGMS = ("traditional", "cenfl", "semifl")
 METHODS = ("fedavg", "fedavgm", "fedadam")
-POLICIES = ("round_robin", "lottery", "hysteresis")
+POLICIES = ("round_robin", "lottery", "hysteresis", "adaptive")
 RUNTIMES = ("sim", "tcp")
 ALPHAS = (10.0, 1.0, 0.5, 0.1)
 SERVER_ID = "server"
@@ -141,6 +141,16 @@ class Telemetry:
 
 
 @dataclass
+class Resources:
+    """Host load a node reports for the adaptive score: CPU and RAM in use (%), RTT in ms.
+
+    cpu and ram are None when the node cannot measure them (psutil missing)."""
+    cpu: float | None
+    ram: float | None
+    latency_ms: float
+
+
+@dataclass
 class SelectionContext:
     round: int                    # 1-based
     eligible: list[str]           # sorted ids of nodes that answer now
@@ -150,6 +160,7 @@ class SelectionContext:
     state_bytes: int              # what a handoff would move
     telemetry: dict[str, Telemetry]
     counts: dict[str, int]        # committed rounds per client as aggregator
+    resources: dict[str, Resources] = field(default_factory=dict)  # filled for the adaptive policy
 
 
 @dataclass
@@ -157,6 +168,8 @@ class Decision:
     aggregator: str
     scores: dict[str, float] = field(default_factory=dict)  # lower is better; JSON-safe
     reason: str = ""              # one short Spanish sentence for the UI
+    terms: dict[str, dict[str, float]] = field(default_factory=dict)  # adaptive: weighted score terms
+    higher_is_better: bool = False  # adaptive scores are points, the others are costs
 
 
 class Policy(Protocol):

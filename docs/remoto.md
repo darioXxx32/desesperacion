@@ -36,6 +36,10 @@ python -m experiments.prepare_data
 `prepare_data` baja los tres datasets. Si solo se va a usar UCI HAR, basta con
 `python -m experiments.prepare_data --dataset har`.
 
+`requirements.txt` instala también `psutil`: con la política Score adaptativo, cada máquina informa su CPU y RAM en uso
+y el anfitrión mide la latencia hasta ella. Sin `psutil` el nodo sigue funcionando, pero esa política no lo puede
+puntuar.
+
 **El anfitrión** genera la clave una vez y la pasa por un canal privado (nunca por el repositorio, que la ignora):
 
 ```powershell

@@ -81,6 +81,15 @@ class HubTest(unittest.TestCase):
             self.assertGreater(agent.seen.count("RPC"), 3)
             self.assertIsNone(agent.server)  # the run's end dropped their state
 
+    def test_adaptive_scores_remote_nodes(self):
+        agents = [join(self.port, self.key, cid) for cid in ("c2", "c3")]
+        self.wait_connected(["c2", "c3"])
+        summary = self.run_tcp("hub-adaptive", policy="adaptive")
+        self.assertEqual(summary["status"], "completed")
+        self.assertGreater(summary["updates_per_mib"], 0)
+        for agent in agents:
+            self.assertGreater(agent.seen.count("RPC"), 3)  # RESOURCES travels as an RPC through the hub
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -125,6 +125,8 @@ function fold(s, ev) {
         previous: ev.previous ?? null,
         reason: ev.reason ?? "",
         scores: ev.scores ?? {},
+        terms: ev.terms ?? {},
+        higherIsBetter: ev.higher_is_better === true,
         eligible: ev.eligible ?? [],
       }));
     case "handoff":
@@ -145,6 +147,7 @@ function fold(s, ev) {
           skipped: null,
         })),
         cumulative: ev.cumulative ?? base.cumulative,
+        updatesOk: (base.updatesOk ?? 0) + (ev.participants?.length ?? 0),
       };
     case "client_down":
     case "client_up":
@@ -257,12 +260,14 @@ export function curvePoints(state, x) {
     }));
 }
 
-// Winner = lowest finite estimated cost in seconds (lower is better).
+// Winner = lowest estimated cost in seconds, or highest adaptive score (points). `terms` holds the
+// weighted parts of an adaptive score, for the stacked bar.
 export function scoreBars(state) {
   const rec = state.rounds[latestRound(state)];
+  const higher = rec?.higherIsBetter === true;
   const entries = Object.entries(rec?.scores ?? {}).filter(([, v]) => Number.isFinite(v));
-  const best = entries.reduce((m, [, v]) => Math.min(m, v), Infinity);
-  return entries.map(([id, score]) => ({ id, score, winner: score === best }));
+  const best = entries.reduce((m, [, v]) => (higher ? Math.max(m, v) : Math.min(m, v)), higher ? -Infinity : Infinity);
+  return entries.map(([id, score]) => ({ id, score, winner: score === best, higher, terms: rec?.terms?.[id] ?? null }));
 }
 
 // Drops the election lines that keep the holder of the line before: nothing changed.

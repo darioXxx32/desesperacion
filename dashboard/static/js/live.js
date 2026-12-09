@@ -14,6 +14,8 @@ import {
   fmtNum, fmtPct, fmtMiB, fmtSeconds, fmtRound, eventLine, eventShort, eventStrong, statusLabel, runLabel, runLabelShort,
 } from "./format.js";
 
+const SCORE_TERMS = ["cpu_free", "ram_free", "network", "reliability", "fairness"];
+
 export const POLL_MS = 3000;
 const RELAY_FALLBACK_WIDTH = 760;
 
@@ -200,6 +202,8 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
     ];
     if (s.summary?.test) cells.push(kpi(T.testAccShort, fmtPct(s.summary.test.accuracy)));
     cells.push(kpi(T.traffic, fmtMiB(s.cumulative.bytes)), kpi(`${T.time} ${kind}`, fmtSeconds(s.cumulative.seconds)));
+    // AV/MiB: accepted updates per MiB moved so far (the team's communication-efficiency metric).
+    if (s.cumulative.bytes > 0 && s.updatesOk) cells.push(kpi(T.avPerMib, fmtNum((s.updatesOk * 1048576) / s.cumulative.bytes, 2)));
     const lost = lastStateLost(s);
     return h("div", {}, [
       h("dl", { class: "kpi-row" }, cells),
@@ -247,6 +251,19 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
     ]);
   }
 
+  // Adaptive score: one segment per weighted term, in the order of SCORE_TERMS.
+  function termRects(terms, max) {
+    let x = 0;
+    return SCORE_TERMS.map((k, j) => {
+      const w = (100 * (terms[k] ?? 0)) / max;
+      const rect = h("rect", { x: x.toFixed(2), y: 0, width: Math.max(0, w).toFixed(2), height: 8, class: `term t${j}` });
+      x += w;
+      return rect;
+    });
+  }
+  const termTitle = (terms) => SCORE_TERMS.map((k) => `${T.term[k]} ${fmtNum(terms[k] ?? 0, 2)}`).join(" · ");
+  const termLegend = () => h("p", { class: "term-legend" }, SCORE_TERMS.map((k, j) => h("span", {}, [h("i", { class: `t${j}` }), T.term[k]])));
+
   // One line per node: who it is, its estimated cost in seconds, whether it holds the role, and its switch while the run is live.
   function buildNodes() {
     const s = view.state;
@@ -263,12 +280,13 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
         legend[i],
         h("span", { class: "node-bar" }, [
           bar
-            ? h("svg", { viewBox: "0 0 100 8", preserveAspectRatio: "none", class: `s${i % 8}`, "aria-hidden": "true" }, [
-              h("rect", { x: 0, y: 0, width: Math.max(1, (100 * bar.score) / max).toFixed(1), height: 8, class: hold?.aggregator === id ? "bar" : "bar dim" }),
-            ])
+            ? h("svg", { viewBox: "0 0 100 8", preserveAspectRatio: "none", class: `s${i % 8}`, "aria-hidden": "true" },
+              bar.terms ? termRects(bar.terms, max) : [
+                h("rect", { x: 0, y: 0, width: Math.max(1, (100 * bar.score) / max).toFixed(1), height: 8, class: hold?.aggregator === id ? "bar" : "bar dim" }),
+              ])
             : null,
         ]),
-        h("span", { class: "node-score" }, [bar ? fmtSeconds(bar.score) : ""]),
+        h("span", { class: "node-score", title: bar?.terms ? termTitle(bar.terms) : "" }, [bar ? (bar.higher ? fmtNum(bar.score, 2) : fmtSeconds(bar.score)) : ""]),
         h("span", { class: "node-state" }, [!alive ? T.nodeDown : hold?.aggregator === id ? T.holds : ""]),
         running
           ? h("button", { type: "button", id: `node-btn-${i}`, class: "btn small", disabled: busy }, [busy ? T.pending : alive ? T.disconnect : T.connect], { click: () => toggle(id) })
@@ -276,7 +294,8 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
       ]);
     });
     return h("div", {}, [
-      h("h2", {}, [T.nodes, scores.size ? h("small", {}, [T.scoresHint]) : null]),
+      h("h2", {}, [T.nodes, scores.size ? h("small", {}, [[...scores.values()][0].higher ? T.scoresHintPoints : T.scoresHint]) : null]),
+      [...scores.values()].some((b) => b.terms) ? termLegend() : null,
       rows.length ? h("ul", { class: "nodes" }, rows) : h("p", { class: "muted" }, [T.noEvents]),
       hold?.reason ? h("p", { class: "hint" }, [hold.reason]) : null,
     ]);

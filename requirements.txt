@@ -2,6 +2,7 @@
 numpy>=1.26
 cryptography>=42.0
 torch>=2.2
+psutil>=5.9        # CPU and RAM for the adaptive score (TCP real)
 
 # CPU-only install of torch (smaller download, no CUDA):
 #   uv pip install torch --index-url https://download.pytorch.org/whl/cpu

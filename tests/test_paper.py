@@ -158,9 +158,9 @@ class PaperAssetsTests(unittest.TestCase):
     def test_cost_units_and_cenfl_jain_is_missing(self):
         self.run_main()
         text = self.text("tables", "cost.tex")
-        self.assertIn(r"FedAvg & CenFL & 10.0 $\pm$ 1.0 & 12.3 $\pm$ 0.6 & 0.0 $\pm$ 0.0 & -- \\",
+        self.assertIn(r"FedAvg & CenFL & 10.0 $\pm$ 1.0 & 12.3 $\pm$ 0.6 & 0.0 $\pm$ 0.0 & -- & -- \\",
                       text)
-        self.assertIn(r"& HR & 20.0 $\pm$ 0.0 & 9.0 $\pm$ 0.5 & 4.0 $\pm$ 1.0 & 0.93 $\pm$ 0.02 \\",
+        self.assertIn(r"& HR & 20.0 $\pm$ 0.0 & 9.0 $\pm$ 0.5 & 4.0 $\pm$ 1.0 & -- & 0.93 $\pm$ 0.02 \\",
                       text)
         self.assertIn(r"$\alpha=0.5$ only", text)
 
