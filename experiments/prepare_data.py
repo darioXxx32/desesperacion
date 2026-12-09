@@ -21,7 +21,10 @@ FASHION_FILES = (
     "t10k-images-idx3-ubyte.gz",
     "t10k-labels-idx1-ubyte.gz",
 )
-CIFAR_URL = "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz"
+# The Toronto host is authoritative but can be very slow or unavailable from
+# university networks. This public mirror is byte-identical (official MD5:
+# c58f30108f718f92721af3b95e74349a) and keeps a fresh clone reproducible.
+CIFAR_URL = "https://huggingface.co/datasets/VerisimilitudeX/cifar10/resolve/main/cifar-10-python.tar.gz"
 HAR_URL = "https://archive.ics.uci.edu/static/public/240/human+activity+recognition+using+smartphones.zip"
 SOURCES = {
     "fashion": [(FASHION_BASE_URL + name, name) for name in FASHION_FILES],
