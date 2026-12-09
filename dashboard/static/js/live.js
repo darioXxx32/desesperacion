@@ -8,7 +8,7 @@ import {
   initialState, applyEvent, holderOf, lastCommit, lastStateLost, relayModel, valSeries, perRoundCost,
   curvePoints, scoreBars, latestRound, pickRunId, visibleLog,
 } from "./store.js";
-import { relayChart, lineChart, legendNodes, relayLegendNodes } from "./charts.js";
+import { relayChart, lineChart, legendNodes, relayLegendNodes, heatmap } from "./charts.js";
 import { segmented } from "./widgets.js";
 import {
   fmtNum, fmtPct, fmtMiB, fmtSeconds, fmtRound, eventLine, eventShort, eventStrong, statusLabel, runLabel, runLabelShort,
@@ -58,6 +58,8 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
     actionError: null,
     onlyChanges: true,
     metric: "accuracy",
+    partition: null,
+    partitionLoading: false,
   };
   let scheduled = false;
   let reqSeq = 0;
@@ -205,6 +207,14 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
     // AV/MiB: accepted updates per MiB moved so far (the team's communication-efficiency metric).
     if (s.cumulative.bytes > 0 && s.updatesOk) cells.push(kpi(T.avPerMib, fmtNum((s.updatesOk * 1048576) / s.cumulative.bytes, 2)));
     const lost = lastStateLost(s);
+    const showPartition = async () => {
+      if (!s.config || view.partitionLoading) return;
+      view.partitionLoading = true; schedule();
+      try { view.partition = await client.partition({ dataset: s.config.dataset, alpha: s.config.alpha ?? 1, seed: s.config.seed ?? 11, clients: s.config.clients ?? s.clients.length, max_train: s.config.max_train ?? 12000 }); }
+      catch { view.partition = { error: "No se pudo calcular la partición" }; }
+      view.partitionLoading = false; schedule();
+    };
+    const p = view.partition;
     return h("div", {}, [
       h("dl", { class: "kpi-row" }, cells),
       lost ? h("p", { class: "notice", role: "status", title: T.stateLostNotice(lost.round, lost.to) }, [T.stateLostShort(lost.round)]) : null,
@@ -303,6 +313,13 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
       [...scores.values()].some((b) => b.terms) ? termLegend() : null,
       rows.length ? h("ul", { class: "nodes" }, rows) : h("p", { class: "muted" }, [T.noEvents]),
       hold?.reason ? h("p", { class: "hint" }, [hold.reason]) : null,
+      h("button", { type: "button", class: "btn small", disabled: view.partitionLoading }, [view.partitionLoading ? "Calculando..." : "Ver partición por clases"], { click: async () => {
+        view.partitionLoading = true; schedule();
+        try { view.partition = await client.partition({ dataset: s.config.dataset, alpha: s.config.alpha ?? 1, seed: s.config.seed ?? 11, clients: s.config.clients ?? s.clients.length, max_train: s.config.max_train ?? 12000 }); }
+        catch { view.partition = { error: "No se pudo calcular la partición" }; }
+        view.partitionLoading = false; schedule();
+      }}),
+      view.partition?.counts ? heatmap({ rowLabels: view.partition.counts.map((_, i) => `c${i + 1}`), colLabels: view.partition.counts[0].map((_, i) => String(i)), matrix: view.partition.counts, label: "Partición Dirichlet" }) : null,
       h("h3", {}, ["Datos por cliente"]),
       dataRows.length ? h("table", { class: "data-table" }, [h("thead", {}, [h("tr", {}, [h("th", {}, ["Cliente"]), h("th", {}, ["Muestras"]), h("th", {}, ["Actualizaciones"]), h("th", {}, ["Pérdida"]])]), h("tbody", {}, dataRows)]) : h("p", { class: "muted" }, ["Sin datos de clientes todavía"]),
     ]);
@@ -338,7 +355,7 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
     { name: "curves", key: () => `${view.version}|${view.metric}|${innerWidth("curves")}`, build: () => buildCurves(innerWidth("curves")) },
     {
       name: "nodes",
-      key: () => JSON.stringify([view.version, isRunning(), [...view.pending]]),
+      key: () => JSON.stringify([view.version, isRunning(), [...view.pending], view.partition, view.partitionLoading]),
       build: buildNodes,
     },
     { name: "log", key: () => `${view.version}|${view.onlyChanges}`, build: buildLog },
