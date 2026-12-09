@@ -23,6 +23,7 @@ from common.protocol import connect, load_key
 from semifl.hub import CALL_TIMEOUT_S, CLIENT_ID, Tunnel
 from semifl.tcp import NodeServer, _PeerUnavailable, build_core, node_ids
 from semifl.types import RunConfig
+from experiments.prepare_data import prepare as prepare_data
 
 REQUIRED = ("hub_host", "hub_port", "client_id", "key_file")
 
@@ -65,7 +66,16 @@ class RemoteAgent:
                 return {"ok": False, "error": f"{self.client_id} is not a node of this run"}
             self.log(f"setting up for a run: {config.dataset}, {config.method}, "
                      f"policy {config.policy}, alpha {config.alpha}, seed {config.seed}")
-            core = build_core(config, self.client_id)
+            try:
+                core = build_core(config, self.client_id)
+            except FileNotFoundError as exc:
+                # A fresh clone on a remote client may not have downloaded the
+                # selected dataset yet.  Provision it automatically and retry
+                # setup so the live TCP demo does not fail with a cryptic
+                # missing-archive error.
+                self.log(f"dataset missing ({exc}); downloading {config.dataset}...")
+                prepare_data(config.dataset)
+                core = build_core(config, self.client_id)
             with self._lock:
                 self.server = TunnelNodeServer(self.client_id, core, self.tunnel)
             self.log("ready")
