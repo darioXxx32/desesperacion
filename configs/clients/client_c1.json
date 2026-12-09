@@ -1,0 +1,5 @@
+{
+  "client_id": "c1",
+  "role": "local_coordinator_client",
+  "note": "El dashboard inicia c1 automáticamente; no ejecutar semifl.remote para este archivo."
+}
