@@ -27,6 +27,9 @@ MIME = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", 
 DATA_FILES = {"fashion": ("train-images-idx3-ubyte.gz", "train-labels-idx1-ubyte.gz",
                           "t10k-images-idx3-ubyte.gz", "t10k-labels-idx1-ubyte.gz"),
               "cifar10": ("cifar-10-python.tar.gz",), "har": ("har.zip",)}
+DATA_MIN_BYTES = {"train-images-idx3-ubyte.gz": 20_000_000, "train-labels-idx1-ubyte.gz": 20_000,
+                  "t10k-images-idx3-ubyte.gz": 4_000_000, "t10k-labels-idx1-ubyte.gz": 5_000,
+                  "cifar-10-python.tar.gz": 100_000_000, "har.zip": 50_000_000}
 GET_ROUTES = [(r"/api/options", "_options"), (r"/api/results", "_results"), (r"/api/partition", "_partition"),
               (r"/api/hub", "_hub"), (r"/api/runs", "_list_runs"), (r"/api/runs/([^/]+)", "_detail"),
               (r"/api/runs/([^/]+)/stream", "_stream"),
@@ -117,7 +120,10 @@ def load_results(results_dir: Path) -> list[dict]:
 
 def dataset_available(name: str) -> bool:
     names = DATA_FILES.get(name, ())  # only checks that the raw files exist
-    return name == "synthetic" or bool(names) and all((DATA_DIR / "raw" / f).is_file() for f in names)
+    return name == "synthetic" or bool(names) and all(
+        (DATA_DIR / "raw" / f).is_file() and (DATA_DIR / "raw" / f).stat().st_size >= DATA_MIN_BYTES.get(f, 1)
+        for f in names
+    )
 
 
 @dataclass
