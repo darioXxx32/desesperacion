@@ -141,28 +141,30 @@ def _find_member(members: dict[str, bytes], suffix: str) -> bytes:
     raise ValueError(f"archive member {suffix[1:]} not found")
 
 
-def _archive_members(path: Path) -> dict[str, bytes]:
-    """Read a tar or zip fully in memory; archives are never extracted."""
+def _archive_members(path: Path, suffixes: tuple[str, ...] | None = None) -> dict[str, bytes]:
+    """Read required archive members in memory; never extract to the filesystem."""
+    def wanted(name):
+        return suffixes is None or any(('/' + _zip_name(name)).endswith('/' + s.lower()) for s in suffixes)
+
     path = _require(path)
     if zipfile.is_zipfile(path):
         with zipfile.ZipFile(path) as archive:
             names = [info.filename for info in archive.infolist() if not info.is_dir()]
-            flat = {name: archive.read(name) for name in names}
             if any(_zip_name(name).endswith("train/x_train.txt") for name in names):
-                return flat
+                return {name: archive.read(name) for name in names if wanted(name)}
             nested = [name for name in names if name.lower().endswith(".zip")]
             if not nested:
                 raise ValueError(f"{path}: UCI HAR training files not found")
-            with zipfile.ZipFile(io.BytesIO(flat[nested[0]])) as inner:
+            with zipfile.ZipFile(io.BytesIO(archive.read(nested[0]))) as inner:
                 return {
                     info.filename: inner.read(info)
                     for info in inner.infolist()
-                    if not info.is_dir()
+                    if not info.is_dir() and wanted(info.filename)
                 }
     with tarfile.open(path, "r:*") as archive:
         members = {}
         for info in archive.getmembers():
-            if not info.isfile():
+            if not info.isfile() or not wanted(info.name):
                 continue
             handle = archive.extractfile(info)
             if handle is not None:
@@ -211,7 +213,8 @@ def _read_text_array(members: dict[str, bytes], suffix: str) -> np.ndarray:
 
 
 def _load_har(root: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    members = _archive_members(root / "raw" / HAR_FILE)
+    members = _archive_members(root / "raw" / HAR_FILE, (
+        'train/X_train.txt', 'train/y_train.txt', 'test/X_test.txt', 'test/y_test.txt'))
     X_train = np.atleast_2d(_read_text_array(members, "train/X_train.txt")).astype(np.float32)
     y_train = _read_text_array(members, "train/y_train.txt").astype(np.int64).reshape(-1) - 1
     X_test = np.atleast_2d(_read_text_array(members, "test/X_test.txt")).astype(np.float32)

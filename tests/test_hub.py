@@ -53,7 +53,7 @@ class HubTest(unittest.TestCase):
     def run_tcp(self, run_id, **extra):
         from semifl.runner import run
         from semifl.types import RunConfig
-        cfg = RunConfig.from_dict({**RunConfig().to_dict(), "dataset": "har", "runtime": "tcp",
+        cfg = RunConfig.from_dict({**RunConfig().to_dict(), "dataset": "synthetic", "runtime": "tcp",
                                    "rounds": 3, "max_train": 600, "method": "fedadam",
                                    "policy": "round_robin", "seed": 11, **extra})
         with tempfile.TemporaryDirectory() as tmp:

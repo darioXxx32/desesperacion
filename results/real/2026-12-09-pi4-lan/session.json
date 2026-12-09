@@ -1,0 +1,7 @@
+{
+  "topology": "hub relay",
+  "remote_peers": {
+    "c4": "172.23.198.224"
+  },
+  "profile": "lan"
+}

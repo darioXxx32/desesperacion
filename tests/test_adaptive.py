@@ -13,6 +13,14 @@ def ctx(resources, eligible=("c1", "c2", "c3")):
 
 
 class AdaptiveTests(unittest.TestCase):
+    def test_nonfinite_measurements_and_weights_are_rejected(self):
+        policy = Adaptive()
+        for value in (float('inf'), float('-inf'), float('nan')):
+            with self.assertRaises(ValueError):
+                policy.score_terms('c1', Resources(20, 30, value))
+            with self.assertRaises(ValueError):
+                Adaptive({**SCORE_WEIGHTS, 'network': value})
+
     def test_weights_sum_to_one(self):
         self.assertAlmostEqual(sum(SCORE_WEIGHTS.values()), 1.0)
 

@@ -1,0 +1,21 @@
+{
+  "windows_python": {
+    "tests": 169,
+    "passed": true,
+    "log": "windows-python-tests.txt"
+  },
+  "web": {
+    "tests": 99,
+    "passed": true,
+    "log": "web-tests.txt"
+  },
+  "latex": {
+    "passes": 2,
+    "exit_codes": [
+      0,
+      0
+    ],
+    "undefined_references": false
+  },
+  "scope": "Local checks; Raspberry unittest log is recorded separately."
+}

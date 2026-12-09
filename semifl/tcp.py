@@ -394,10 +394,10 @@ def build_core(config: RunConfig, client_id: str):
     from semifl.training import local_seed, train_local
 
     torch.set_num_threads(1)
-    bundle = load_dataset(config.dataset, seed=config.seed, max_train=config.max_train)
     train_fn = None
     n_samples = 0
     if client_id != SERVER_ID:  # the CenFL server holds no data
+        bundle = load_dataset(config.dataset, seed=config.seed, max_train=config.max_train)
         parts = dirichlet_partition(bundle.y_train, config.clients, config.alpha, config.seed)
         index = parts[client_ids(config).index(client_id)]
         X, y = bundle.X_train[index], bundle.y_train[index]

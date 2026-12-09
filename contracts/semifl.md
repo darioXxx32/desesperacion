@@ -20,6 +20,8 @@ and, in tests, inject fakes that satisfy the types. Do not write a substitute fo
   validation is another stratified draw from the remainder, size `min(2000, remainder)`. If the remainder is too small, take 10% of
   train as validation first. Train, validation and test never share a sample. HAR keeps the official subject split for test.
 - Normalization uses training-set statistics only (per channel for images, per feature for HAR with std floor 1e-6).
+- HAR reads only the four feature/label text files, including from a nested ZIP. Unused inertial signals are not decompressed.
+  A CenFL TCP server builds its state holder without loading a dataset: it has no training data.
 - `dirichlet_partition(y, n_clients, alpha, seed, min_size=10) -> list[np.ndarray]`: for each class draw p ~ Dir(alpha * ones(K)) and
   split that class's shuffled indices by the cumulative p. Every index is assigned exactly once. Redraw everything while any client has
   fewer than `min_size` samples (max 1000 draws, then ValueError). Same seed -> identical result.
@@ -123,13 +125,18 @@ runs it queues, partition preview heatmap, fault schedule. Resultados: filterabl
 Works offline, at 1280 px and at 390 px, light and dark, contrast >= 4.5:1, keyboard reachable; colour never the only signal; untrusted strings via textContent only.
 
 ## Events (JSON objects; the engine adds `seq` from 1 and `t` unix seconds)
-`run_started` {config, clients:[{id,n_samples,class_counts}], model_bytes, state_bytes} - `aggregator_selected` {round, attempt, aggregator, previous, scores, reason, eligible, terms, higher_is_better} -
+`run_started` {config, clients:[{id,n_samples,class_counts}], model_bytes, state_bytes} - `aggregator_selected` {round, attempt, aggregator, previous, scores, reason, eligible, terms, higher_is_better, resources} -
 `handoff` {round, source, target, bytes, seconds} - `client_update` {round, attempt, client, loss, n_samples, down_bytes, up_bytes, train_seconds} -
 `round_committed` {round, version, aggregator, participants, val:{loss,accuracy,macro_f1}, bytes:{down,up,state,wasted}, seconds:{total,comm,train,agg,handoff}, cumulative:{bytes,seconds}} -
 `client_down` / `client_up` {round, client} - `client_lost` {round, client} - `failover` {round, attempt, failed, phase} - `state_lost` - `round_skipped` {round, reason} - `run_finished` {status, summary} - `run_error` {message}.
 CenFL uses aggregator `server`; traditional uses `server`, no transfers.
 
 ## Summary
+`aggregator_selected.resources` is `{id: {cpu, ram, latency_ms}}` for adaptive decisions (empty for other policies).
+It preserves the raw inputs alongside weighted terms, so a hardware run can independently reconstruct every score.
+Non-finite resource values and score weights are rejected. Missing measurements still use the documented fallback;
+hardware acceptance explicitly requires measured scores rather than accepting that fallback.
+
 {status, config, test:{loss,accuracy,macro_f1}, val_best_accuracy, rounds_committed, rounds_skipped, total_bytes, bytes:{down,up,state,wasted}, bytes_per_round, seconds_total, seconds_comm, handoffs, updates_ok, updates_per_mib, failovers, counts:{id:int},
 jain, model_bytes, state_bytes, partition: partition_stats or null, wall_seconds, time_kind: "modelled"|"measured"}. Test data is used once, after the last round. Jain covers the K clients; null for cenfl and traditional. updates_per_mib (AV/MiB) = updates_ok * 2^20 / total_bytes, where updates_ok sums the participants of committed rounds; null when no bytes moved.
 

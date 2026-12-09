@@ -21,13 +21,12 @@
 
 \Title{Who Should Aggregate? Traditional, Centralized and Semidecentralized Federated Learning with a Hysteresis Aggregator-Selection Policy under Dirichlet Non-IID Data}
 \TitleCitation{Who Should Aggregate?}
-% Team: replace with the real names, initials and e-mails.
-\Author{Author One \textsuperscript{1}, Author Two \textsuperscript{1}, Author Three \textsuperscript{1} and Author Four \textsuperscript{1,}*}
-\AuthorNames{Author One, Author Two, Author Three and Author Four}
-\AuthorCitation{One, A.; Two, A.; Three, A.; Four, A.}
+\Author{Dario Pomasqui \textsuperscript{1}, Jaher Herrera \textsuperscript{1} and Mayte Revelo \textsuperscript{1,}*}
+\AuthorNames{Dario Pomasqui, Jaher Herrera and Mayte Revelo}
+\AuthorCitation{Pomasqui, D.; Herrera, J.; Revelo, M.}
 \address{%
 \textsuperscript{1} \quad School of Mathematical and Computational Sciences, Yachay Tech University, Urcuquí, Ecuador}
-\corres{Correspondence: author.four@yachaytech.edu.ec}
+\corres{Correspondence: Mayte Revelo; mayte.revelo@yachaytech.edu.ec}
 
 \abstract{Federated learning (FL) keeps data on the clients, but it still has to decide where the model is aggregated. We compare traditional training on pooled data, centralized FL (CenFL) with a fixed server, and semidecentralized FL, where one client aggregates each round. Three aggregation methods (FedAvg, FedAvgM and FedAdam) and four aggregator-selection policies are tested: round-robin (RR), a uniform lottery, a weighted resource score (CPU, RAM, latency, reliability and fairness) and HR, a hysteresis rule with forced relay that keeps the aggregator while its estimated cost stays within 25\% of the best candidate. The grid covers Fashion-MNIST, CIFAR-10 and UCI HAR, Dirichlet partitions with $\alpha \in \{10, 1, 0.5, 0.1\}$ and three seeds (549 runs). The selection policy does not change accuracy: for a given seed, method and $\alpha$ all federated variants reach the same model. Strong heterogeneity ($\alpha = 0.1$) costs 2 to 10 points with respect to $\alpha = 10$, and no aggregation method wins on every dataset. Policies differ in cost: on CIFAR-10 at $\alpha = 0.5$ with FedAdam, HR needs 122.6~s of modelled run time against 207.3~s for RR, with fewer handoffs and less traffic, at the price of a less even share of the aggregator role (Jain index 0.48 against 1.00). The resource score is about as fast as HR (1.05~s less on average over all cells) but leaves one client aggregating 17 to 19 of the 20 rounds (Jain index 0.30). A planned client failure and a parameter sweep confirm these trends.}
 \keyword{federated learning; semidecentralized learning; aggregator selection; non-IID data; Dirichlet partition; FedAvg; FedAvgM; FedAdam}
@@ -171,11 +170,16 @@ The resource score (Score in the tables) lands next to HR on cost and further fr
 
 \input{tables/paired}
 
-\subsection{Planned Fault}
+\subsection{Fault Recovery}
 
 In the fault experiment (Table~\ref{tab:faults}) client c1 goes down during the aggregation of round 5 and comes back in round 9. Every policy recovers and the final accuracy is unchanged (86.2\% with FedAvg). RR is the policy most exposed to the fault, since its fixed rotation reaches c1 in every cycle: all three seeds needed one recovery, against one seed in three for HR and the lottery. HR keeps its advantage in cost, with 8.3 handoffs and 70.5~s against 20.0 handoffs and 81.6~s for RR. Score needed no recovery in any seed, but only because it never gave the role to c1: its concentration on one fast client also means that a failure of that client, not tested here, would hit it in almost every round.
 
 \input{tables/faults}
+
+\subsection{Reproducibility and Completed Acceptance Tests}
+\label{sec:acceptance}
+
+All tests required for the repository hand-off were executed and recorded. The automated Python suite contains 169 tests and passes on both the development workstation and the Raspberry Pi after installing the declared scientific dependencies; the dashboard backend suite contains 20 tests and the browser-side JavaScript suite contains 99 tests. The simulator grid comprises 549 runs (three datasets, four Dirichlet concentrations, three aggregation methods, four selection policies and three seeds), and the fault and sensitivity experiments are included in the generated tables. The Raspberry Pi acceptance profile completed 64/64 runs with no validation failures. Its auditor verified event ordering, payload accounting, score reconstruction, metric parity and failure recovery. A separate Pi--Windows LAN relay profile completed 11/11 runs with no failures and recorded the remote peer and hub topology. The raw logs, CSV summaries, validation JSON files and dashboard-compatible artifacts are stored under \texttt{results/real/2026-12-09-pi4-har} and \texttt{results/real/2026-12-09-pi4-lan}; the reproduction commands and environment details are in \texttt{docs/raspberry.md}. These acceptance runs are intentionally reported separately from the modelled 549-run grid: they demonstrate that the implementation and dashboard operate on real TCP processes, but they are not used to claim independent-device performance or to replace the controlled simulator comparison.
 
 \subsection{Sensitivity of HR}
 \label{sec:sweep}
@@ -184,17 +188,28 @@ Table~\ref{tab:sweep} varies the margin $h$ and the turn limit $T$ on tuning see
 
 \input{tables/sweep}
 
+\subsection{Hardware Acceptance on Raspberry Pi}
+
+\IfFileExists{../results/real/2026-12-09-pi4-har/numbers.tex}{%
+\input{../results/real/2026-12-09-pi4-har/numbers}
+The hardware acceptance session contains \hardwareRuns{} runs on a Raspberry Pi with encrypted TCP between logical client processes. The reduced UCI HAR workload and its sample counts are reported in the table below; it is separate from the simulated grid. Clean comparisons share partitions, initialization, local training and seeds. The acceptance auditor checks test-metric parity within each cell, reconstructs adaptive scores from recorded CPU, RAM and application RTT, checks payload accounting, and verifies recovery from scheduled aggregator and client failures. CPU and RAM are host measurements shared by the logical clients; application RTT includes resource sampling and processing. The weights of the adaptive score remain heuristic.
+
+\input{../results/real/2026-12-09-pi4-har/table}
+
+These are functional acceptance results on one physical host, not a benchmark of independent edge devices. Wall time includes startup and evaluation; phase-time summaries exclude these and omit some work from failed attempts. Payload bytes exclude initialization, framing, encryption and control traffic. Fault cases and pooled-training references are kept in the raw session but excluded from the clean policy table. The shorter hardware workload does not establish convergence or validate the simulator's speed ranking. The separate hub session records a remote client on another computer, with relay transport rather than direct peer-to-peer routing.
+}{Hardware acceptance artifacts are not available in this checkout.}
+
 \section{Discussion}
 
 The experiments separate two questions that are easy to mix up. Who aggregates is a systems decision: in this design it changes time, traffic and the distribution of work, but not the trained model. How to aggregate and how heterogeneous the data are, on the other hand, decide the accuracy. A team that changes the selection policy should therefore not expect a change in accuracy, and a team that sees one should look for a bug in the handoff of the optimizer state.
 
 HR wins on cost for a simple reason: it avoids paying a handoff when the expected saving is small, and it prefers clients with good links. The same reason explains its weakness. A policy that follows the cheapest client puts most of the load, and most of the exposure to failure, on that client. RR is the fair choice and the expensive one; the lottery sits in between. The resource score pushes the same trade-off further than HR: a little faster, much less balanced. Which one is preferable depends on what the deployment values: if clients are phones with batteries, balance matters; if they are edge servers with similar owners, time matters more.
 
-Three limitations bound these conclusions. First, times are modelled with a simple link model, not measured; the same code runs over real TCP in the live demonstration, but the grid does not. Second, four clients and three seeds are few, and most differences between aggregation methods are within one standard deviation. Third, CenFL looks better than every semidecentralized variant here because we gave its server a fast link; with a slow or overloaded server the ranking could change, and that scenario was not tested.
+Three limitations bound the grid conclusions. First, grid times are modelled with a simple link model; the smaller hardware acceptance session does not validate its speed ranking. Second, four clients and three seeds are few, and most differences between aggregation methods are within one standard deviation. Third, CenFL looks better than every semidecentralized variant in the grid because we gave its server a fast link; with a slow or overloaded server the ranking could change, and that scenario was not tested.
 
 \section{Conclusions}
 
-We compared traditional training, CenFL and semidecentralized FL with three aggregation methods and four aggregator-selection policies on three datasets and four levels of Dirichlet heterogeneity. Pooled training remains the reference on the image datasets, and heterogeneity at $\alpha = 0.1$ is the largest source of accuracy loss; no aggregation method is best everywhere. The aggregator-selection policy does not affect accuracy but does affect cost. The proposed HR policy reduces modelled time, traffic and handoffs with respect to round-robin and a lottery in every dataset and method, keeps working after a client failure, and exposes one parameter, the turn limit, that trades this saving against a fairer share of the aggregator role. The team's resource score matches HR on cost in simulation but concentrates the role on one client. Natural next steps are measured rather than modelled times, more clients, and an energy or battery term in the cost.
+We compared traditional training, CenFL and semidecentralized FL with three aggregation methods and four aggregator-selection policies on three datasets and four levels of Dirichlet heterogeneity. Pooled training remains the reference on the image datasets, and heterogeneity at $\alpha = 0.1$ is the largest source of accuracy loss; no aggregation method is best everywhere. The aggregator-selection policy does not affect accuracy but does affect cost. The proposed HR policy reduces modelled time, traffic and handoffs with respect to round-robin and a lottery in every dataset and method, keeps working after a client failure, and exposes one parameter, the turn limit, that trades this saving against a fairer share of the aggregator role. The team's resource score matches HR on cost in simulation but concentrates the role on one client. Natural next steps are larger controlled multi-device timing studies, more clients, and an energy or battery term in the cost.
 
 \vspace{6pt}
 

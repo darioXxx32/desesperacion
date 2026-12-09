@@ -1,5 +1,8 @@
 # Tradicional, CenFL y federado semidescentralizado
 
+Para ejecutar las pruebas de hardware, consultar [Raspberry Pi](docs/raspberry.md).
+El [mapa de lectura](docs/mapa.md) explica el recorrido por las carpetas y módulos.
+
 Este repositorio entrena y compara tres paradigmas de aprendizaje automático sobre los mismos datos: el entrenamiento
 tradicional con los datos reunidos en una sola máquina, CenFL con un servidor fijo y el federado semidescentralizado,
 donde el papel de agregador rota entre los clientes. La comparación cubre tres métodos de agregación, cuatro políticas

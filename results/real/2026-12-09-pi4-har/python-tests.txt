@@ -1,0 +1,8 @@
+................................................................................................................../usr/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=15, family=2, type=1, proto=6, laddr=('127.0.0.1', 49956), raddr=('127.0.0.1', 44697)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.......................................................
+----------------------------------------------------------------------
+Ran 169 tests in 92.110s
+
+OK

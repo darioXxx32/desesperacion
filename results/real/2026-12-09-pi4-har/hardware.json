@@ -1,0 +1,12 @@
+{
+  "captured_during_session": true,
+  "utc_epoch": 1796823524.0622592,
+  "board": "Raspberry Pi 4 Model B Rev 1.2",
+  "cpu_count": 4,
+  "machine": "aarch64",
+  "ram_total": 3979071488,
+  "temperature": "temp=80.8'C",
+  "throttled": "throttled=0xd0000",
+  "network": "Wi-Fi LAN; single-host TCP loopback for the pi profile",
+  "health_note": "health.jsonl sampling started after the first runs; temperatures and firmware flags are observed, not controlled."
+}

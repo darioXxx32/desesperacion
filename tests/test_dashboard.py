@@ -306,6 +306,26 @@ class PanelTest(unittest.TestCase):
         self.assertEqual((defaults["policy"], defaults["hr_margin"], defaults["hr_max_turns"], defaults["hr_cooldown"]),
                          ("hysteresis", 0.25, 3, 2))
 
+    def test_legacy_coordinator_aliases_expose_live_score_and_clients(self):
+        def fake(config, out_root, emit, run_id, control):
+            emit({"type": "run_started", "clients": [{"id": "c1"}, {"id": "c2"}]})
+            emit({"type": "aggregator_selected", "round": 1, "aggregator": "c1",
+                  "scores": {"c1": 0.8, "c2": 0.4}, "terms": {"c1": {"cpu_free": 0.2}}})
+            self.started.set()
+            self.allow.wait(5)
+            return {"status": "completed"}
+
+        self.start(fake)
+        run_id = self.post_runs(10)[2]["ids"][0]
+        self.assertTrue(self.started.wait(5))
+        status, _, live = self.call("GET", "/api/live")
+        self.assertEqual((status, live["run_id"], live["coordinator"]["aggregator"]), (200, run_id, "c1"))
+        self.assertEqual(set(live["clients"]), {"c1", "c2"})
+        detail = self.call("GET", "/api/run?id=" + run_id)
+        self.assertEqual((detail[0], detail[2]["id"]), (200, run_id))
+        self.allow.set()
+        self.wait_status(run_id, "completed")
+
     def test_static_files_mime_types_and_traversal(self):
         static = self.root / "static"
         (static / "sub").mkdir(parents=True)

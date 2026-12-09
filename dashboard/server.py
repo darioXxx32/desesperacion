@@ -29,7 +29,9 @@ DATA_FILES = {"fashion": ("train-images-idx3-ubyte.gz", "train-labels-idx1-ubyte
               "cifar10": ("cifar-10-python.tar.gz",), "har": ("har.zip",)}
 GET_ROUTES = [(r"/api/options", "_options"), (r"/api/results", "_results"), (r"/api/partition", "_partition"),
               (r"/api/hub", "_hub"), (r"/api/runs", "_list_runs"), (r"/api/runs/([^/]+)", "_detail"),
-              (r"/api/runs/([^/]+)/stream", "_stream")]
+              (r"/api/runs/([^/]+)/stream", "_stream"),
+              # Compatibility aliases used by the earlier coordinator dashboard.
+              (r"/api/live", "_legacy_live"), (r"/api/run", "_legacy_run")]
 POST_ROUTES = [(r"/api/runs", "_post_runs"), (r"/api/runs/([^/]+)/stop", "_stop"),
                (r"/api/runs/([^/]+)/clients/([^/]+)", "_client")]
 
@@ -339,6 +341,50 @@ class Handler(BaseHTTPRequestHandler):
 
     def _list_runs(self):
         self._json(200, self.server.state.listing())
+
+    def _legacy_live(self):
+        """Expose a coordinator-shaped snapshot for the previous dashboard API.
+
+        The current panel remains event/SSE based, but this endpoint makes the
+        same live coordinator state available to older clients and scripts.
+        It is deliberately read-only and is derived from the exact events that
+        feed the live view, so scores, aggregator and client liveness cannot
+        diverge between dashboards.
+        """
+        with self.server.state.cond:
+            records = sorted(self.server.state.records.values(), key=lambda r: (r.created, r.order), reverse=True)
+            record = next((r for r in records if r.status in ACTIVE), records[0] if records else None)
+            events = [dict(e) for e in record.events] if record else []
+            status = record.status if record else "idle"
+        latest = events[-1] if events else {}
+        selected = next((e for e in reversed(events) if e.get("type") == "aggregator_selected"), {})
+        started = next((e for e in events if e.get("type") == "run_started"), {})
+        clients = {c.get("id"): {**c, "active": True, "status": "connected"}
+                   for c in started.get("clients", []) if isinstance(c, dict) and c.get("id")}
+        for event in events:
+            if event.get("type") in {"client_down", "client_up"} and event.get("client") in clients:
+                clients[event["client"]]["active"] = event["type"] == "client_up"
+                clients[event["client"]]["status"] = "connected" if event["type"] == "client_up" else "offline"
+        payload = {
+            "status": "live" if status in ACTIVE else status,
+            "run_id": record.id if record else None,
+            "server_time": time.time(),
+            "coordinator": {"role": "hub", "aggregator": selected.get("aggregator"),
+                            "policy": (record.config or {}).get("policy") if record else None,
+                            "round": latest.get("round")},
+            "clients": clients,
+            "selection": selected,
+            "connected": list(clients),
+        }
+        self._json(200, payload)
+
+    def _legacy_run(self):
+        """Compatibility alias: /api/run?id=... -> the current run detail."""
+        query = parse_qs(urlsplit(self.path).query)
+        run_id = query.get("id", [""])[0]
+        if not run_id:
+            raise HTTPProblem(400, "id is required")
+        self._detail(run_id)
 
     def _detail(self, run_id: str):
         record = self._record(run_id)

@@ -17,6 +17,7 @@ from unittest import mock
 import numpy as np
 
 from semifl.data import (
+    _archive_members,
     _cifar_batch,
     _restricted_unpickle,
     _split_indices,
@@ -24,6 +25,31 @@ from semifl.data import (
     load_dataset,
     partition_stats,
 )
+
+
+class ArchiveMemoryTests(unittest.TestCase):
+    def test_har_does_not_read_unused_inertial_signals(self):
+        for nested in (False, True):
+            with self.subTest(nested=nested), tempfile.TemporaryDirectory() as tmp:
+                payload = io.BytesIO()
+                with zipfile.ZipFile(payload, 'w') as inner:
+                    inner.writestr('UCI HAR Dataset/train/X_train.txt', '1 2\n')
+                    inner.writestr('UCI HAR Dataset/train/Inertial Signals/unused.txt', 'unused')
+                path = Path(tmp) / 'har.zip'
+                if nested:
+                    with zipfile.ZipFile(path, 'w') as outer:
+                        outer.writestr('UCI HAR Dataset.zip', payload.getvalue())
+                else:
+                    path.write_bytes(payload.getvalue())
+                original = zipfile.ZipFile.read
+                seen = []
+                def track(archive, name, *args, **kwargs):
+                    seen.append(name.filename if isinstance(name, zipfile.ZipInfo) else name)
+                    return original(archive, name, *args, **kwargs)
+                with mock.patch.object(zipfile.ZipFile, 'read', track):
+                    members = _archive_members(path, ('train/X_train.txt',))
+                self.assertEqual(list(members.values()), [b'1 2\n'])
+                self.assertFalse(any('unused' in name for name in seen))
 
 
 def _write_idx_images(path: Path, X: np.ndarray) -> None:

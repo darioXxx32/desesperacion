@@ -1,0 +1,105 @@
+{
+  "status": "completed",
+  "config": {
+    "dataset": "synthetic",
+    "paradigm": "semifl",
+    "method": "fedavg",
+    "policy": "adaptive",
+    "alpha": 0.5,
+    "seed": 11,
+    "clients": 4,
+    "rounds": 2,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.05,
+    "momentum": 0.0,
+    "server_lr": 1.0,
+    "server_momentum": 0.9,
+    "adam_lr": 0.01,
+    "adam_tau": 0.001,
+    "max_train": 600,
+    "hr_margin": 0.25,
+    "hr_max_turns": 3,
+    "hr_cooldown": 2,
+    "runtime": "tcp",
+    "faults": []
+  },
+  "test": {
+    "loss": 1.4484085337320964,
+    "accuracy": 0.66,
+    "macro_f1": 0.6285553331040489
+  },
+  "val_best_accuracy": 0.8045,
+  "rounds_committed": 2,
+  "rounds_skipped": 0,
+  "total_bytes": 289848,
+  "bytes": {
+    "down": 133776,
+    "up": 133776,
+    "state": 22296,
+    "wasted": 0
+  },
+  "bytes_per_round": 144924.0,
+  "seconds_total": 7.991430450999815,
+  "seconds_comm": 3.4861305730000822,
+  "handoffs": 1,
+  "updates_ok": 8,
+  "updates_per_mib": 28.941403770251995,
+  "failovers": 0,
+  "counts": {
+    "c1": 0,
+    "c2": 1,
+    "c3": 1,
+    "c4": 0
+  },
+  "jain": 0.5,
+  "model_bytes": 22296,
+  "state_bytes": 22296,
+  "partition": {
+    "counts": [
+      [
+        0,
+        3,
+        80,
+        31,
+        29,
+        3
+      ],
+      [
+        32,
+        20,
+        17,
+        0,
+        42,
+        0
+      ],
+      [
+        62,
+        32,
+        2,
+        68,
+        0,
+        38
+      ],
+      [
+        6,
+        45,
+        1,
+        1,
+        29,
+        59
+      ]
+    ],
+    "sizes": [
+      146,
+      111,
+      202,
+      141
+    ],
+    "mean_entropy": 0.7118124197240776,
+    "missing": 4,
+    "size_cv": 0.25304076673459086
+  },
+  "wall_seconds": 17.006232361000002,
+  "time_kind": "measured"
+}

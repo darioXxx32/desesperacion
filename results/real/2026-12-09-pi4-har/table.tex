@@ -1,0 +1,27 @@
+\begin{table}[ht]
+\centering
+\small
+\caption{Measured UCI HAR hardware runs at $\alpha=0.5$: eight rounds, four logical clients, 1200 training samples. Values are mean $\pm$ sample standard deviation; n is the number of seeds. Payload excludes initialization and transport overhead. Wall includes startup and evaluation.}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrr}
+\hline
+Method & Variant & n & Accuracy (\%) & F1 (\%) & Payload (MiB) & Wall (s) \\
+\hline
+fedavg & CenFL & 3 & 87.67 $\pm$ 3.48 & 87.05 $\pm$ 4.26 & 8.88 $\pm$ 0.00 & 26.47 $\pm$ 0.12 \\
+fedavg & RR & 3 & 87.67 $\pm$ 3.48 & 87.05 $\pm$ 4.26 & 7.63 $\pm$ 0.00 & 28.05 $\pm$ 0.24 \\
+fedavg & Lottery & 3 & 87.67 $\pm$ 3.48 & 87.05 $\pm$ 4.26 & 7.44 $\pm$ 0.21 & 27.84 $\pm$ 0.38 \\
+fedavg & HR & 3 & 87.67 $\pm$ 3.48 & 87.05 $\pm$ 4.26 & 6.93 $\pm$ 0.00 & 27.42 $\pm$ 0.09 \\
+fedavg & Adaptive & 3 & 87.67 $\pm$ 3.48 & 87.05 $\pm$ 4.26 & 7.54 $\pm$ 0.08 & 31.32 $\pm$ 0.20 \\
+fedavgm & CenFL & 3 & 85.04 $\pm$ 3.41 & 83.82 $\pm$ 4.36 & 8.88 $\pm$ 0.00 & 26.39 $\pm$ 0.39 \\
+fedavgm & RR & 3 & 85.04 $\pm$ 3.41 & 83.82 $\pm$ 4.36 & 8.60 $\pm$ 0.00 & 28.51 $\pm$ 0.07 \\
+fedavgm & Lottery & 3 & 85.04 $\pm$ 3.41 & 83.82 $\pm$ 4.36 & 8.23 $\pm$ 0.42 & 28.37 $\pm$ 0.26 \\
+fedavgm & HR & 3 & 85.04 $\pm$ 3.41 & 83.82 $\pm$ 4.36 & 7.21 $\pm$ 0.00 & 27.83 $\pm$ 0.15 \\
+fedavgm & Adaptive & 3 & 85.04 $\pm$ 3.41 & 83.82 $\pm$ 4.36 & 8.60 $\pm$ 0.00 & 32.10 $\pm$ 0.07 \\
+fedadam & CenFL & 3 & 82.09 $\pm$ 2.10 & 80.30 $\pm$ 3.25 & 8.88 $\pm$ 0.00 & 27.03 $\pm$ 0.21 \\
+fedadam & RR & 3 & 82.09 $\pm$ 2.10 & 80.30 $\pm$ 3.25 & 9.57 $\pm$ 0.00 & 29.36 $\pm$ 0.26 \\
+fedadam & Lottery & 3 & 82.09 $\pm$ 2.10 & 80.30 $\pm$ 3.25 & 9.02 $\pm$ 0.64 & 29.16 $\pm$ 0.42 \\
+fedadam & HR & 3 & 82.09 $\pm$ 2.10 & 80.30 $\pm$ 3.25 & 7.49 $\pm$ 0.00 & 28.49 $\pm$ 0.03 \\
+fedadam & Adaptive & 3 & 82.09 $\pm$ 2.10 & 80.30 $\pm$ 3.25 & 9.43 $\pm$ 0.24 & 32.89 $\pm$ 0.20 \\
+\hline
+\end{tabular}}
+\end{table}

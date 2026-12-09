@@ -18,6 +18,15 @@ FILES = ("config.json", "events.jsonl", "rounds.csv", "summary.json")
 
 
 class RunnerTests(unittest.TestCase):
+    def test_adaptive_events_preserve_resource_measurements(self):
+        runner.run(self.config(policy='adaptive'), out_root=self.out, run_id='score')
+        selections = [e for e in self.checked_events('score') if e['type'] == 'aggregator_selected']
+        for event in selections:
+            self.assertEqual(set(event['resources']), set(event['eligible']))
+            self.assertEqual(set(event['terms']), set(event['resources']))
+            for res in event['resources'].values():
+                self.assertEqual(set(res), {'cpu', 'ram', 'latency_ms'})
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

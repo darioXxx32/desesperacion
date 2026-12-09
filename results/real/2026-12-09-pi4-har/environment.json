@@ -1,0 +1,44 @@
+{
+  "utc": "2026-12-09T13:28:50.539823+00:00",
+  "host": "dario",
+  "platform": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+  "python": "3.13.5",
+  "packages": {
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.5",
+    "cryptography": "51.0.1",
+    "psutil": "7.2.2"
+  },
+  "source_sha256": {
+    "common/__init__.py": "4740e7812f8e76400a195ca2e51e0d432303696422de32e35f2a709dfaa310dc",
+    "common/model.py": "9944298ea6c3717b16c237b3fa86ab85bd0e1cba5feccdc3b5136e7c5cb9b142",
+    "common/protocol.py": "1c69e8fccbd00c9f7cd56889869b9ec1a79aa43078c7f132854220d7b0cc06ca",
+    "experiments/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "experiments/analyze.py": "3f3df1cb1c69b530bd76fdf54aa9a3e32fa55cb6f779a939d2d68d2af663e756",
+    "experiments/faults.py": "f253882f15fcbbfac77feb27a281286500bed04967c3fe11f780e7b7f380b991",
+    "experiments/grid.py": "f3141877a9217867eeb2643ec23b30b8d3e8081c44ccb1fce1cacef02cb9e470",
+    "experiments/hr_sweep.py": "0895b16851a8740a4dffb580d72c40884681179968359819bf849fc50f8a6278",
+    "experiments/prepare_data.py": "700610e34a2b39c1b3129aafcc5c2ad07cc92deeecb89d4d115e2c1b2f1cd887",
+    "experiments/raspberry.py": "55732f9311167ef8485ddceac9e4179b714273054e889ca546c3abdc5203160d",
+    "semifl/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "semifl/aggregators.py": "8b39cabf082b62987607919f40747c79b93725254849038cfbcdf79c577b512c",
+    "semifl/data.py": "267b3f6db2cd4ff342c9016c17ecbb89dbdd709ee6d71a10a4c415428b54daab",
+    "semifl/engine.py": "14c6158dcfaa2a8ef28bba417e59189aa20018409b4420d6d9316ca6bf4b62ec",
+    "semifl/hub.py": "4482778825277639843fcc146ea96d3cf97b5368ee06898ed75e97ad58a48b32",
+    "semifl/models.py": "9723ffc7e36be0990bb72742a98cd68abd2b035a97fbf779f864c1f10219ea0b",
+    "semifl/network.py": "a2c50d3aa5792b56d402dc89123aa61c3b762fcb07eac802b7688c67c45d75df",
+    "semifl/node.py": "1ca3dab1c76fa0bdafeb48e55bff289f8f39899af86066d010719129ecb39291",
+    "semifl/policies.py": "f491b9188856261f28d2822060087d114fe099ea049b8be1c3adcb0d20ee54fc",
+    "semifl/remote.py": "dde6eaac7f38e2e33c5be2d1d47b06e8c6656ea4964ccbe54b044cedd7e01fe6",
+    "semifl/resources.py": "22fefe4b4a2c094dd4dd0f019413349f3f96db3a595894de86b57d46a564c43d",
+    "semifl/runner.py": "5404394278a9db8589d94ef91f3b431a19503a7e1bb1f1b1907e8d9414bbb67e",
+    "semifl/tcp.py": "00334c0a81b76a18b8c7fae44e02722ad7c9d400dd7ff7acff61b424a37388e1",
+    "semifl/training.py": "e676205bba7d4ac9d30bc51a9988fe8b2b9470e3b6e8ca41750a931ce2aa3933",
+    "semifl/types.py": "fc6e64a747d2f32efd09e0deaea7f64859a7961a3eca5c39d524f36497ad657e"
+  },
+  "data_sha256": {
+    ".gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "har.zip": "c00b803081a5c797cd5e4b83700a9810b38d53d9d84e01917e090e1fdbc81031"
+  },
+  "ram_bytes": 3979071488
+}

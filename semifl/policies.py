@@ -7,6 +7,7 @@ within a margin, relay the role after a turn limit, and cool down a node that fa
 from __future__ import annotations
 
 from collections import defaultdict
+from math import isfinite
 from statistics import median
 
 import numpy as np
@@ -192,7 +193,7 @@ class Adaptive:
 
     def __init__(self, weights: dict[str, float] | None = None) -> None:
         self.weights = dict(SCORE_WEIGHTS if weights is None else weights)
-        if set(self.weights) != set(SCORE_WEIGHTS) or any(w < 0 for w in self.weights.values()) \
+        if set(self.weights) != set(SCORE_WEIGHTS) or any(not isfinite(w) or w < 0 for w in self.weights.values()) \
                 or abs(sum(self.weights.values()) - 1.0) > 1e-9:
             raise ValueError("score weights must be nonnegative and sum to one")
         self._picks: dict[str, int] = {}
@@ -207,7 +208,7 @@ class Adaptive:
         if res is None or res.cpu is None or res.ram is None:
             raise ValueError("no resource measurement")
         cpu, ram, lat = float(res.cpu), float(res.ram), float(res.latency_ms)
-        if not (0 <= cpu <= 100 and 0 <= ram <= 100 and lat >= 0):
+        if not all(isfinite(v) for v in (cpu, ram, lat)) or not (0 <= cpu <= 100 and 0 <= ram <= 100 and lat >= 0):
             raise ValueError("resource measurement out of range")
         factors = {"cpu_free": 1 - cpu / 100, "ram_free": 1 - ram / 100, "network": 1 / (1 + lat / 100),
                     "reliability": self.reliability(cid), "fairness": 1 / (1 + self._picks.get(cid, 0))}

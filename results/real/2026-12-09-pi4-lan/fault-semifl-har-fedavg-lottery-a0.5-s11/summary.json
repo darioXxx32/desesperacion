@@ -1,0 +1,112 @@
+{
+  "status": "completed",
+  "config": {
+    "dataset": "har",
+    "paradigm": "semifl",
+    "method": "fedavg",
+    "policy": "lottery",
+    "alpha": 0.5,
+    "seed": 11,
+    "clients": 4,
+    "rounds": 8,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.05,
+    "momentum": 0.0,
+    "server_lr": 1.0,
+    "server_momentum": 0.9,
+    "adam_lr": 0.01,
+    "adam_tau": 0.001,
+    "max_train": 1200,
+    "hr_margin": 0.25,
+    "hr_max_turns": 3,
+    "hr_cooldown": 2,
+    "runtime": "tcp",
+    "faults": [
+      {
+        "round": 3,
+        "client": "aggregator",
+        "action": "down",
+        "phase": "aggregate"
+      }
+    ]
+  },
+  "test": {
+    "loss": 0.3370734384029972,
+    "accuracy": 0.8866644044791313,
+    "macro_f1": 0.8836540528647805
+  },
+  "val_best_accuracy": 0.9115,
+  "rounds_committed": 8,
+  "rounds_skipped": 0,
+  "total_bytes": 6544440,
+  "bytes": {
+    "down": 2617776,
+    "up": 2617776,
+    "state": 290864,
+    "wasted": 1018024
+  },
+  "bytes_per_round": 818055.0,
+  "seconds_total": 16.591517275897786,
+  "seconds_comm": 12.027354509983525,
+  "handoffs": 3,
+  "updates_ok": 26,
+  "updates_per_mib": 4.165822591390555,
+  "failovers": 1,
+  "counts": {
+    "c1": 2,
+    "c2": 0,
+    "c3": 2,
+    "c4": 4
+  },
+  "jain": 0.6666666666666666,
+  "model_bytes": 145432,
+  "state_bytes": 145432,
+  "partition": {
+    "counts": [
+      [
+        162,
+        58,
+        70,
+        99,
+        3,
+        16
+      ],
+      [
+        13,
+        54,
+        15,
+        61,
+        8,
+        64
+      ],
+      [
+        10,
+        60,
+        74,
+        10,
+        116,
+        112
+      ],
+      [
+        15,
+        3,
+        2,
+        40,
+        97,
+        38
+      ]
+    ],
+    "sizes": [
+      408,
+      215,
+      382,
+      195
+    ],
+    "mean_entropy": 0.811611777183606,
+    "missing": 0,
+    "size_cv": 0.36836978200755865
+  },
+  "wall_seconds": 34.665668532999916,
+  "time_kind": "measured"
+}

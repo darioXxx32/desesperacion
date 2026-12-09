@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import threading
 import time
+from dataclasses import asdict
 from concurrent.futures import ThreadPoolExecutor
 from typing import Callable
 
@@ -96,6 +97,7 @@ class Engine:
         self._failovers = 0
         self._updates_ok = 0
         self._val_best: float | None = None
+        self._selection_resources: dict = {}
 
     # ----- public API -------------------------------------------------------------------------
 
@@ -332,6 +334,7 @@ class Engine:
             self._begin_attempt()
             self._send("aggregator_selected", round=r, attempt=attempt, aggregator=agg, previous=self._holder,
                        scores=_plain(decision.scores), reason=decision.reason, eligible=list(cands),
+                       resources=self._selection_resources,
                        terms={c: _plain(t) for c, t in decision.terms.items()}, higher_is_better=decision.higher_is_better)
             try:
                 if not self._ensure_state(r, agg):
@@ -377,6 +380,7 @@ class Engine:
             resources=self._resources(cands, r) if self.policy.name == "adaptive" else {},
         )
         decision = self.policy.select(ctx)
+        self._selection_resources = {cid: asdict(res) for cid, res in ctx.resources.items()}
         if decision.aggregator not in cands:
             raise RuntimeError(f"policy chose {decision.aggregator!r}, which is not eligible")
         return decision

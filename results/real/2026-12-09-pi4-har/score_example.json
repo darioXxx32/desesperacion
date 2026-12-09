@@ -1,0 +1,76 @@
+{
+  "run_id": "semifl-har-fedadam-adaptive-a0.5-s11",
+  "type": "aggregator_selected",
+  "seq": 2,
+  "t": 1796823918.5348098,
+  "round": 1,
+  "attempt": 1,
+  "aggregator": "c4",
+  "previous": null,
+  "scores": {
+    "c1": 0.717381,
+    "c2": 0.717206,
+    "c3": 0.717368,
+    "c4": 0.718417
+  },
+  "reason": "Mayor puntaje: c4 con 0,72 (CPU 0,3, RAM 0,1, red 0,06, fiabilidad 0,15, equidad 0,1).",
+  "eligible": [
+    "c1",
+    "c2",
+    "c3",
+    "c4"
+  ],
+  "resources": {
+    "c1": {
+      "cpu": 0.0,
+      "ram": 48.5,
+      "latency_ms": 288.3119850002913
+    },
+    "c2": {
+      "cpu": 0.0,
+      "ram": 48.5,
+      "latency_ms": 289.37262099998406
+    },
+    "c3": {
+      "cpu": 0.0,
+      "ram": 48.0,
+      "latency_ms": 294.51985700006844
+    },
+    "c4": {
+      "cpu": 0.0,
+      "ram": 48.0,
+      "latency_ms": 288.0967280002551
+    }
+  },
+  "terms": {
+    "c1": {
+      "cpu_free": 0.3,
+      "ram_free": 0.103,
+      "network": 0.064381,
+      "reliability": 0.15,
+      "fairness": 0.1
+    },
+    "c2": {
+      "cpu_free": 0.3,
+      "ram_free": 0.103,
+      "network": 0.064206,
+      "reliability": 0.15,
+      "fairness": 0.1
+    },
+    "c3": {
+      "cpu_free": 0.3,
+      "ram_free": 0.104,
+      "network": 0.063368,
+      "reliability": 0.15,
+      "fairness": 0.1
+    },
+    "c4": {
+      "cpu_free": 0.3,
+      "ram_free": 0.104,
+      "network": 0.064417,
+      "reliability": 0.15,
+      "fairness": 0.1
+    }
+  },
+  "higher_is_better": true
+}
