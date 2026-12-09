@@ -1,5 +1,5 @@
 {
-  "hub_host": "172.23.198.224",
+  "hub_host": "172.23.198.27",
   "hub_port": 5000,
   "client_id": "c2",
   "key_file": "secret.key",
