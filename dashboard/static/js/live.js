@@ -293,11 +293,18 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
           : null,
       ]);
     });
+    const dataRows = s.clients.map((id) => {
+      const d = s.clientData?.[id] ?? { samples: 0, updates: 0, loss: null };
+      return h("tr", {}, [h("td", {}, [id]), h("td", {}, [String(d.samples || "—")]),
+        h("td", {}, [String(d.updates || 0)]), h("td", {}, [d.loss == null ? "—" : fmtNum(d.loss, 3)])]);
+    });
     return h("div", {}, [
       h("h2", {}, [T.nodes, scores.size ? h("small", {}, [[...scores.values()][0].higher ? T.scoresHintPoints : T.scoresHint]) : null]),
       [...scores.values()].some((b) => b.terms) ? termLegend() : null,
       rows.length ? h("ul", { class: "nodes" }, rows) : h("p", { class: "muted" }, [T.noEvents]),
       hold?.reason ? h("p", { class: "hint" }, [hold.reason]) : null,
+      h("h3", {}, ["Datos por cliente"]),
+      dataRows.length ? h("table", { class: "data-table" }, [h("thead", {}, [h("tr", {}, [h("th", {}, ["Cliente"]), h("th", {}, ["Muestras"]), h("th", {}, ["Actualizaciones"]), h("th", {}, ["Pérdida"]])]), h("tbody", {}, dataRows)]) : h("p", { class: "muted" }, ["Sin datos de clientes todavía"]),
     ]);
   }
 

@@ -29,6 +29,7 @@ export function initialState(runId = null, status = "idle") {
     error: null,
     config: null,
     clients: [],
+    clientData: {},
     modelBytes: 0,
     stateBytes: 0,
     timeKind: "modelled",
@@ -112,6 +113,7 @@ function fold(s, ev) {
         status: "running",
         config: ev.config ?? null,
         clients,
+        clientData: Object.fromEntries(clients.map((c) => [c, { samples: 0, updates: 0, loss: null }])),
         modelBytes: ev.model_bytes ?? 0,
         stateBytes: ev.state_bytes ?? 0,
         timeKind: ev.config?.runtime === "tcp" ? "measured" : "modelled",
@@ -149,6 +151,13 @@ function fold(s, ev) {
         cumulative: ev.cumulative ?? base.cumulative,
         updatesOk: (base.updatesOk ?? 0) + (ev.participants?.length ?? 0),
       };
+    case "client_update": {
+      const id = ev.client;
+      if (!id) return base;
+      const old = base.clientData[id] ?? { samples: 0, updates: 0, loss: null };
+      return { ...base, clientData: { ...base.clientData,
+        [id]: { samples: Number(ev.n_samples ?? old.samples), updates: old.updates + 1, loss: ev.loss ?? old.loss } } };
+    }
     case "client_down":
     case "client_up":
       return {
