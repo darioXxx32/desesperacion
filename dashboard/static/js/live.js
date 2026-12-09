@@ -304,7 +304,9 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
       rows.length ? h("ul", { class: "nodes" }, rows) : h("p", { class: "muted" }, [T.noEvents]),
       hold?.reason ? h("p", { class: "hint" }, [hold.reason]) : null,
       h("h3", {}, ["Datos por cliente"]),
+      /*
       dataRows.length ? h("table", { class: "data-table" }, [h("thead", {}, [h("tr", {}, [h("th", {}, ["Cliente"]), h("th", {}, ["Muestras"]), h("th", {}, ["Actualizaciones"]), h("th", {}, ["Pérdida"]])]), h("tbody", {}, dataRows)]) : h("p", { class: "muted" }, ["Sin datos de clientes todavía"]),
+      */
     ]);
   }
 
