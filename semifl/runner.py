@@ -23,7 +23,10 @@ from semifl.models import init_weights
 from semifl.network import SimNetwork
 from semifl.node import LocalNode, NodeCore
 from semifl.policies import make_policy
-from semifl.tcp import TcpCluster
+from cryptography.fernet import Fernet
+
+from semifl.hub import active as active_hub
+from semifl.tcp import TcpCluster, client_ids
 from semifl.training import evaluate, local_seed, train_local, train_traditional
 from semifl.types import SERVER_ID, RunConfig, RunStopped
 
@@ -126,11 +129,16 @@ class _Run:
             return self._engine(bundle, aggregator, nodes, SimNetwork(list(nodes), cfg.seed),
                                 lambda cid, up: nodes[cid].set_alive(up), info)
         nodes_dir = self.run_dir / "nodes"
+        hub, key = active_hub(), Fernet.generate_key()
+        binding = hub.bind(cfg, key, client_ids(cfg)) if hub is not None else None
         try:
-            with TcpCluster(cfg, nodes_dir) as cluster:
+            with TcpCluster(cfg, nodes_dir, key=key, addresses=binding.addresses if binding else None,
+                            controls=binding) as cluster:
                 return self._engine(bundle, aggregator, cluster.nodes, None,
                                     lambda cid, up: cluster.restart(cid) if up else cluster.kill(cid), info)
         finally:
+            if binding is not None:
+                binding.close()
             (nodes_dir / "secret.key").unlink(missing_ok=True)
 
     def _sim_nodes(self, bundle, parts, aggregator) -> dict:

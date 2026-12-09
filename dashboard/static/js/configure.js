@@ -71,6 +71,7 @@ export function mountConfigure(root, { options, navigate, client = api }) {
       stickyNode(),
     ]);
     mount(root, tree);
+    if (cfg.runtime === "tcp") refreshHub();
     if (pendingFocus) {
       document.getElementById(pendingFocus)?.focus();
       pendingFocus = null;
@@ -84,6 +85,20 @@ export function mountConfigure(root, { options, navigate, client = api }) {
     queued = [];
     sweepErr = false;
     render();
+  }
+
+  let hubText = "";
+  async function refreshHub() {
+    let text;
+    try {
+      const hub = await client.hub();
+      text = !hub?.enabled ? T.hubOff : hub.connected.length ? T.hubSome(hub.connected) : T.hubNone;
+    } catch {
+      return;
+    }
+    hubText = text;
+    const note = document.getElementById("hub-note");
+    if (note) note.textContent = text;
   }
 
   function unavailableNote() {
@@ -137,6 +152,7 @@ export function mountConfigure(root, { options, navigate, client = api }) {
       control,
       err ? h("p", { class: "err", id: `e-${f.key}` }, [T[err]]) : null,
       f.key === "dataset" ? unavailableNote() : null,
+      f.key === "runtime" && cfg.runtime === "tcp" ? h("div", { class: "note", id: "hub-note" }, [hubText]) : null,
     ]);
   }
 

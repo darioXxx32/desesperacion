@@ -32,6 +32,7 @@ const enc = encodeURIComponent;
 
 export const api = {
   options: () => request("GET", "/api/options"),
+  hub: () => request("GET", "/api/hub"),
   runs: () => request("GET", "/api/runs"),
   run: (id) => request("GET", `/api/runs/${enc(id)}`),
   results: () => request("GET", "/api/results"),

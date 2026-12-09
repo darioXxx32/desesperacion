@@ -30,3 +30,6 @@ __pycache__/
 paper/*.aux
 paper/*.out
 runs_tcp/
+
+# each teammate's own hub address and id
+remote.json

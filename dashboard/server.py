@@ -11,6 +11,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from common.protocol import load_key
+from semifl import hub as semifl_hub
 from semifl.runner import RunControl, run
 from semifl.types import ALPHAS, DATASETS, METHODS, PARADIGMS, POLICIES, RUNTIMES, RunConfig
 
@@ -26,7 +28,7 @@ DATA_FILES = {"fashion": ("train-images-idx3-ubyte.gz", "train-labels-idx1-ubyte
                           "t10k-images-idx3-ubyte.gz", "t10k-labels-idx1-ubyte.gz"),
               "cifar10": ("cifar-10-python.tar.gz",), "har": ("har.zip",)}
 GET_ROUTES = [(r"/api/options", "_options"), (r"/api/results", "_results"), (r"/api/partition", "_partition"),
-              (r"/api/runs", "_list_runs"), (r"/api/runs/([^/]+)", "_detail"),
+              (r"/api/hub", "_hub"), (r"/api/runs", "_list_runs"), (r"/api/runs/([^/]+)", "_detail"),
               (r"/api/runs/([^/]+)/stream", "_stream")]
 POST_ROUTES = [(r"/api/runs", "_post_runs"), (r"/api/runs/([^/]+)/stop", "_stop"),
                (r"/api/runs/([^/]+)/clients/([^/]+)", "_client")]
@@ -324,6 +326,14 @@ class Handler(BaseHTTPRequestHandler):
                          "defaults": RunConfig().to_dict(),
                          "available": {name: dataset_available(name) for name in DATASETS}})
 
+    def _hub(self):
+        hub = semifl_hub.active()
+        if hub is None:
+            self._json(200, {"enabled": False, "connected": []})
+            return
+        self._json(200, {"enabled": True, "port": hub.address[1], "connected": hub.connected(),
+                         "peers": {cid: hub.peers.get(cid) for cid in hub.connected()}})
+
     def _results(self):
         self._json(200, load_results(self.server.state.results_dir))
 
@@ -446,10 +456,19 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--runs", default="runs")
     parser.add_argument("--results", default="results")
+    parser.add_argument("--hub-port", type=int, default=None,
+                        help="accept nodes from other machines on this port (e.g. 5000)")
+    parser.add_argument("--hub-host", default="0.0.0.0", help="interface for the hub (default: all)")
+    parser.add_argument("--key", default="secret.key", help="shared key file for the hub")
     args = parser.parse_args(argv)
     server = create_app(args.runs, args.results, run, port=args.port)
     host, port = server.server_address[:2]
     print(f"semifl panel on http://{host}:{port}", flush=True)
+    if args.hub_port is not None:
+        hub = semifl_hub.Hub(args.hub_host, args.hub_port, load_key(args.key),
+                             log=lambda text: print(text, flush=True))
+        print(f"hub listening on {args.hub_host}:{hub.address[1]}: in TCP real, every connected "
+              "client id is played by its remote machine, the rest run here", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

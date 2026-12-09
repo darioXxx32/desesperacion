@@ -1,0 +1,7 @@
+{
+  "hub_host": "100.101.102.103",
+  "hub_port": 5000,
+  "client_id": "c2",
+  "key_file": "secret.key",
+  "retry_delay_s": 3
+}

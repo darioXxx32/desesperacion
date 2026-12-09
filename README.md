@@ -190,5 +190,7 @@ para la misma configuración. La calidad debe coincidir; las diferencias que imp
 tiempo, traspasos y Jain. `results/faults.md` es el sitio para mirar qué pasa cuando algo se cae, y
 `results/hr_sweep.png` para el compromiso entre reparto del rol y tiempo de comunicación.
 
+Para que cada integrante del equipo ponga su computadora como un cliente (en casa con Tailscale o en la misma red de la universidad), siga [docs/remoto.md](docs/remoto.md).
+
 La guía de conceptos, con ejemplos numéricos, está en [docs/conceptos.md](docs/conceptos.md). El guion de la
 demostración en vivo está en [docs/demo.md](docs/demo.md).

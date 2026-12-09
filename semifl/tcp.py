@@ -147,16 +147,20 @@ class NodeServer:
             msg = conn.recv()
         except Exception:  # malformed or foreign frame: drop it, stay up
             return
-        try:
-            reply = self._dispatch(msg)
-        except _PeerUnavailable as exc:
-            reply = {"ok": False, "peer": exc.peer_id, "error": str(exc)}
-        except Exception as exc:  # malformed request, or refused by the core: say so, stay up
-            reply = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+        reply = self.answer(msg)
         try:
             conn.send(reply)
         except Exception:  # the caller has gone
             pass
+
+    def answer(self, msg: dict) -> dict:
+        """The reply to one request; never raises (the hub's tunnel uses this too)."""
+        try:
+            return self._dispatch(msg)
+        except _PeerUnavailable as exc:
+            return {"ok": False, "peer": exc.peer_id, "error": str(exc)}
+        except Exception as exc:  # malformed request, or refused by the core: say so, stay up
+            return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
 
     def _dispatch(self, msg: dict) -> dict:
         handler = self._handlers.get(msg.get("type"))
@@ -466,11 +470,12 @@ class TcpCluster:
     def __init__(self, config: RunConfig, workdir, *, addresses: dict[str, tuple[str, int]] | None = None,
                  key: bytes | None = None, python: str | None = None,
                  argv_builder: Callable[..., list[str]] | None = None,
-                 start_timeout_s: float = START_TIMEOUT_S):
+                 start_timeout_s: float = START_TIMEOUT_S, controls=None):
         remote = {cid: (str(host), int(port)) for cid, (host, port) in (addresses or {}).items()}
         if key is None and any(not is_loopback(host) for host, _ in remote.values()):
             raise ValueError("nodes on non-loopback addresses need the shared key")
         self.config = config
+        self.controls = controls  # kill/restart for nodes in `addresses` (the hub's Binding)
         self.key = Fernet.generate_key() if key is None else key
         self.python = python or sys.executable
         self.argv_builder = argv_builder or default_argv
@@ -534,10 +539,17 @@ class TcpCluster:
 
     def kill(self, cid: str) -> None:
         """Kill the node process; its state is lost and its RemoteNode raises NodeUnavailable."""
+        if self.controls is not None and cid not in self._procs:
+            self.controls.kill(cid)
+            return
         _terminate(self._spawned(cid))
 
     def restart(self, cid: str) -> None:
         """Start the node again on the same port; returns once it answers PING."""
+        if self.controls is not None and cid not in self._procs:
+            self.controls.restart(cid)
+            self._await_ping(cid)
+            return
         self.kill(cid)
         self._start(cid)
         self._await_ping(cid)

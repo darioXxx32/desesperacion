@@ -62,6 +62,8 @@ Compruebe los tres parámetros de HR: margen 0.25, turnos máximos 3 y enfriamie
 cada uno: el margen tolera que el agregador actual sea algo más caro, los turnos fuerzan el relevo y el enfriamiento
 aparta temporalmente al que falla.
 
+Si sus compañeros se van a conectar desde sus equipos, arranque el panel con `--hub-port 5000` y siga [remoto.md](remoto.md): la nota bajo *Entorno* debe listar `c2, c3, c4`.
+
 Pulse **Iniciar**. En TCP real el panel arranca un proceso por nodo en loopback, cifra las conexiones y deja que los
 pesos viajen de nodo a nodo. El panel no retransmite los pesos en una ronda. El arranque de los cuatro procesos suele
 tardar entre 5 y 15 segundos; hasta entonces la corrida puede aparecer en cola.

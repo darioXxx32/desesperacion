@@ -132,3 +132,10 @@ optimizer reset, test data used before the end, and a 200 for a cross-origin POS
 
 ## Limits
 Minimum code that meets this. No new dependency. Do not edit `common/`, `server/`, `client/`, `tools/` or `data/prepare.py`: they are the earlier CenFL system and stay working.
+
+## semifl/hub
+
+- `python -m dashboard.server --hub-port 5000 [--hub-host 0.0.0.0] [--key secret.key]` starts the panel and a hub. Remote nodes run `python -m semifl.remote --config remote.json` (`hub_host`, `hub_port`, `client_id`, `key_file`, optional `retry_delay_s`), dial the hub, send `HELLO {client_id}` encrypted with the shared key and keep that connection open. A wrong key or a malformed HELLO is dropped. A second connection with the same id replaces the first.
+- The connection is a Tunnel: frames `{"t": "req"|"rep", "id", "m"}` in both directions. Hub to node: `SETUP {config}` (build the core for this run), `RPC {msg}` (one NodeServer request; `{"down": true}` if the node is not set up), `DROP` (forget the state). Node to hub: `DIAL {peer_id, host, port, msg}`, which the hub performs on its side with the run's key.
+- In a TCP run every client id connected to the hub is played remotely; the rest are spawned locally. The hub binds one loopback proxy port per remote node and passes them to `TcpCluster(addresses=..., key=..., controls=binding)`. `kill` marks the node down and drops its state; `restart` sends SETUP again. A node that drops its connection is unavailable until it reconnects and the panel marks it alive.
+- `GET /api/hub` returns `{"enabled", "port", "connected": [ids], "peers": {id: address}}`; the Configure view shows it under *Entorno* when the runtime is TCP.
