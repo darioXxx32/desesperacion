@@ -8,7 +8,7 @@ import {
   initialState, applyEvent, holderOf, lastCommit, lastStateLost, relayModel, valSeries, perRoundCost,
   curvePoints, scoreBars, latestRound, pickRunId, visibleLog,
 } from "./store.js";
-import { relayChart, lineChart, legendNodes, relayLegendNodes } from "./charts.js";
+import { relayChart, lineChart, legendNodes, relayLegendNodes, heatmap } from "./charts.js";
 import { segmented } from "./widgets.js";
 import {
   fmtNum, fmtPct, fmtMiB, fmtSeconds, fmtRound, eventLine, eventShort, eventStrong, statusLabel, runLabel, runLabelShort,
@@ -58,6 +58,8 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
     actionError: null,
     onlyChanges: true,
     metric: "accuracy",
+    partition: null,
+    partitionLoading: false,
   };
   let scheduled = false;
   let reqSeq = 0;
@@ -303,6 +305,16 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
       [...scores.values()].some((b) => b.terms) ? termLegend() : null,
       rows.length ? h("ul", { class: "nodes" }, rows) : h("p", { class: "muted" }, [T.noEvents]),
       hold?.reason ? h("p", { class: "hint" }, [hold.reason]) : null,
+      h("button", { type: "button", class: "btn small", disabled: view.partitionLoading }, [view.partitionLoading ? "Calculando partición..." : "Ver contenido por clase"], { click: async () => {
+        view.partitionLoading = true; schedule();
+        try { view.partition = await client.partition({ dataset: s.config.dataset, alpha: s.config.alpha ?? 1, seed: s.config.seed ?? 11, clients: s.config.clients ?? s.clients.length, max_train: s.config.max_train ?? 12000 }); }
+        catch { view.partition = { error: "No se pudo calcular la partición" }; }
+        view.partitionLoading = false; schedule();
+      }}),
+      view.partition?.counts ? h("div", { class: "partition-live" }, [
+        heatmap({ rowLabels: view.partition.counts.map((_, i) => `c${i + 1}`), colLabels: view.partition.counts[0].map((_, i) => `Clase ${i}`), matrix: view.partition.counts, label: "Contenido de las particiones" }),
+        h("p", { class: "hint" }, [`Entropía media: ${Number(view.partition.mean_entropy ?? 0).toFixed(2)} · tamaños: ${(view.partition.sizes ?? []).join(" · ")}`]),
+      ]) : view.partition?.error ? h("p", { class: "alert" }, [view.partition.error]) : null,
       h("h3", {}, ["Datos por cliente"]),
       h("div", { class: "client-partitions" }, s.clients.map((id, i) => {
         const d = s.clientData?.[id] ?? { samples: 0, updates: 0, loss: null };
@@ -349,7 +361,7 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
     { name: "curves", key: () => `${view.version}|${view.metric}|${innerWidth("curves")}`, build: () => buildCurves(innerWidth("curves")) },
     {
       name: "nodes",
-      key: () => JSON.stringify([view.version, isRunning(), [...view.pending]]),
+      key: () => JSON.stringify([view.version, isRunning(), [...view.pending], view.partition, view.partitionLoading]),
       build: buildNodes,
     },
     { name: "log", key: () => `${view.version}|${view.onlyChanges}`, build: buildLog },
