@@ -294,3 +294,11 @@ td.low { color: var(--warn); }
   dl.kpis-list { grid-template-columns: 1fr; gap: 0 0; }
   dl.kpis-list dd { margin-bottom: 8px; }
 }
+/* Live client partition cards */
+.client-partitions { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:10px 0 4px; }
+.client-partition { padding:12px; border:1px solid var(--line,#30343b); border-radius:10px; background:rgba(255,255,255,.025); animation:partition-in .4s ease both; animation-delay:var(--delay); }
+.client-partition-head { display:flex; justify-content:space-between; gap:8px; margin-bottom:9px; }
+.client-partition-head span,.client-partition small { color:var(--muted,#9aa3ad); font-size:.82rem; }
+.client-partition-bar { height:8px; border-radius:99px; background:#252a31; overflow:hidden; }
+.client-partition-bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#36a9e1,#46d7a0); transition:width .7s ease; }
+@keyframes partition-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }

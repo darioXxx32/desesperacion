@@ -304,6 +304,15 @@ export function mountLive(root, { api: client = api, pollMs = POLL_MS } = {}) {
       rows.length ? h("ul", { class: "nodes" }, rows) : h("p", { class: "muted" }, [T.noEvents]),
       hold?.reason ? h("p", { class: "hint" }, [hold.reason]) : null,
       h("h3", {}, ["Datos por cliente"]),
+      h("div", { class: "client-partitions" }, s.clients.map((id, i) => {
+        const d = s.clientData?.[id] ?? { samples: 0, updates: 0, loss: null };
+        const pct = Math.min(100, Math.max(4, Number(d.samples || 0) / Math.max(1, ...s.clients.map((c) => Number(s.clientData?.[c]?.samples || 0))) * 100));
+        return h("div", { class: "client-partition", style: `--delay:${i * 80}ms` }, [
+          h("div", { class: "client-partition-head" }, [h("strong", {}, [id]), h("span", {}, [`${d.samples || 0} muestras`])]),
+          h("div", { class: "client-partition-bar" }, [h("i", { style: `width:${pct}%` })]),
+          h("small", {}, [`${d.updates || 0} actualizaciones · pérdida ${d.loss == null ? "—" : fmtNum(d.loss, 3)}`]),
+        ]);
+      })),
       /*
       dataRows.length ? h("table", { class: "data-table" }, [h("thead", {}, [h("tr", {}, [h("th", {}, ["Cliente"]), h("th", {}, ["Muestras"]), h("th", {}, ["Actualizaciones"]), h("th", {}, ["Pérdida"]])]), h("tbody", {}, dataRows)]) : h("p", { class: "muted" }, ["Sin datos de clientes todavía"]),
       */
